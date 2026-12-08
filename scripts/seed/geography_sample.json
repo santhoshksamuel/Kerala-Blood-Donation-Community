@@ -1,0 +1,45 @@
+{
+  "_notice": "DEVELOPMENT SAMPLE ONLY. A small subset of Kerala geography for local and dev testing. It is not authoritative and must not be loaded into prod. The production source and owner of geography data are open decision AD-003. Town reference points are not included because no coordinate source is approved yet (AD-001, OD-09).",
+  "districts": [
+    { "id": "tvm", "name_en": "Thiruvananthapuram", "sort": 1 },
+    { "id": "ekm", "name_en": "Ernakulam", "sort": 7 },
+    { "id": "kkd", "name_en": "Kozhikode", "sort": 11 }
+  ],
+  "taluks": [
+    { "district_id": "tvm", "id": "tvm-tvm", "name_en": "Thiruvananthapuram" },
+    { "district_id": "tvm", "id": "tvm-nta", "name_en": "Neyyattinkara" },
+    { "district_id": "ekm", "id": "ekm-kny", "name_en": "Kanayannur" },
+    { "district_id": "ekm", "id": "ekm-koc", "name_en": "Kochi" },
+    { "district_id": "ekm", "id": "ekm-alv", "name_en": "Aluva" },
+    { "district_id": "kkd", "id": "kkd-kkd", "name_en": "Kozhikode" }
+  ],
+  "local_bodies": [
+    { "district_id": "tvm", "id": "tvm-lb-corp", "name_en": "Thiruvananthapuram Corporation", "type": "corporation", "taluk_ids": ["tvm-tvm"] },
+    { "district_id": "tvm", "id": "tvm-lb-nta", "name_en": "Neyyattinkara Municipality", "type": "municipality", "taluk_ids": ["tvm-nta"] },
+    { "district_id": "ekm", "id": "ekm-lb-kochi", "name_en": "Kochi Corporation", "type": "corporation", "taluk_ids": ["ekm-koc", "ekm-kny"] },
+    { "district_id": "ekm", "id": "ekm-lb-tkk", "name_en": "Thrikkakara Municipality", "type": "municipality", "taluk_ids": ["ekm-kny"] },
+    { "district_id": "ekm", "id": "ekm-lb-alv", "name_en": "Aluva Municipality", "type": "municipality", "taluk_ids": ["ekm-alv"] },
+    { "district_id": "kkd", "id": "kkd-lb-corp", "name_en": "Kozhikode Corporation", "type": "corporation", "taluk_ids": ["kkd-kkd"] }
+  ],
+  "towns": [
+    { "local_body_id": "ekm-lb-tkk", "id": "ekm-town-kakkanad", "name_en": "Kakkanad" },
+    { "local_body_id": "ekm-lb-kochi", "id": "ekm-town-edappally", "name_en": "Edappally" },
+    { "local_body_id": "tvm-lb-corp", "id": "tvm-town-pattom", "name_en": "Pattom" }
+  ],
+  "pin_mappings": [
+    { "pin_code": "695001", "district_id": "tvm" },
+    { "pin_code": "682030", "district_id": "ekm" },
+    { "pin_code": "682024", "district_id": "ekm" },
+    { "pin_code": "673001", "district_id": "kkd" }
+  ],
+  "blood_groups": [
+    { "code": "A_POS", "label": "A+", "sort": 1 },
+    { "code": "A_NEG", "label": "A-", "sort": 2 },
+    { "code": "B_POS", "label": "B+", "sort": 3 },
+    { "code": "B_NEG", "label": "B-", "sort": 4 },
+    { "code": "AB_POS", "label": "AB+", "sort": 5 },
+    { "code": "AB_NEG", "label": "AB-", "sort": 6 },
+    { "code": "O_POS", "label": "O+", "sort": 7 },
+    { "code": "O_NEG", "label": "O-", "sort": 8 }
+  ]
+}

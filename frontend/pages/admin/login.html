@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin sign-in - Kerala Blood Donation Community</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/forms.css">
+  <link rel="stylesheet" href="/css/home.css">
+  <script src="/js/config.js"></script>
+  <script type="module" src="/js/pages/admin-login.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="/index.html">
+        <img src="/assets/logo.svg" alt="" width="36" height="36">
+        <span>KBDC Admin</span>
+      </a>
+      <button class="nav-toggle" type="button">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Admin">
+        <ul>
+          <li><a href="/index.html">Public site</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="home-main">
+    <section class="page-banner" aria-labelledby="page-title">
+      <div class="container">
+        <h1 id="page-title">Admin sign-in</h1>
+        <p>For the site administrator only.</p>
+      </div>
+    </section>
+
+    <div class="container narrow info-body">
+      <div id="login-alert" hidden></div>
+
+      <form id="admin-form" class="card" novalidate>
+        <div class="field">
+          <label for="username">Username<span class="required-mark" aria-hidden="true">*</span></label>
+          <input type="text" id="username" name="username" autocomplete="username" autocapitalize="none"
+                 spellcheck="false" maxlength="64" required>
+        </div>
+        <div class="field">
+          <label for="password">Password<span class="required-mark" aria-hidden="true">*</span></label>
+          <input type="password" id="password" name="password" autocomplete="current-password" maxlength="128" required>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-block" id="signin-btn">Sign in</button>
+        </div>
+      </form>
+
+      <p class="text-small text-muted mt-6">
+        After 5 wrong attempts, admin sign-in is paused for up to 15 minutes.
+        Sessions end after 10 minutes without a refresh and at most after 8 hours.
+      </p>
+      <p class="text-small text-muted">Donors: <a href="/pages/login.html">edit my details</a>.</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p class="text-muted mb-0">Kerala Blood Donation Community - administration</p>
+    </div>
+  </footer>
+</body>
+</html>

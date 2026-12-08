@@ -1,0 +1,2734 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: >-
+  Kerala Blood Donation Community Website - Phase 1.
+  Static site (S3 + CloudFront), REST API (API Gateway + Python Lambda),
+  DynamoDB, KMS, Secrets Manager, CloudWatch, WAF. Region ap-south-1 only.
+
+# -----------------------------------------------------------------------------
+# Parameters
+# Parameters are added by the tasks that introduce the resources using them.
+# Every parameter is also set in parameters/dev.toml and parameters/prod.toml.
+# -----------------------------------------------------------------------------
+Parameters:
+  EnvName:
+    Type: String
+    AllowedValues:
+      - dev
+      - prod
+    Description: Deployment environment. Used in resource names (kbdc-<env>-<name>).
+
+  AllowedOrigin:
+    Type: String
+    Default: https://not-configured.invalid
+    AllowedPattern: "^https://[A-Za-z0-9.-]+$"
+    Description: >-
+      Browser origin allowed by CORS (the CloudFront URL, no trailing slash).
+      It cannot be derived inside the stack without a dependency cycle, so the
+      first deploy uses the placeholder and a second deploy sets the WebsiteUrl
+      output value.
+
+  LogRetentionDays:
+    Type: Number
+    Default: 14
+    AllowedValues: [1, 3, 5, 7, 14, 30, 60, 90, 120, 150, 180, 365]
+    Description: CloudWatch log retention in days (pending AD-013).
+
+  ApiThrottleRate:
+    Type: Number
+    Default: 50
+    MinValue: 1
+    Description: Default steady-state request rate (requests per second) for all API methods.
+
+  ApiThrottleBurst:
+    Type: Number
+    Default: 100
+    MinValue: 1
+    Description: Default burst limit for all API methods.
+
+  AuthThrottleRate:
+    Type: Number
+    Default: 5
+    MinValue: 1
+    Description: >-
+      Steady-state requests per second for the sign-in and registration routes
+      (POST /auth/pin, POST /auth/admin, POST /donors; design 14.7).
+
+  AuthThrottleBurst:
+    Type: Number
+    Default: 10
+    MinValue: 1
+    Description: Burst limit for the sign-in and registration routes.
+
+  WafAuthRateLimit:
+    Type: Number
+    Default: 100
+    MinValue: 10
+    Description: >-
+      Maximum requests per source IP per 5 minutes to /auth/pin, /auth/admin
+      and POST /donors before WAF blocks (design 14.7).
+
+  WafGlobalRateLimit:
+    Type: Number
+    Default: 2000
+    MinValue: 10
+    Description: Maximum API requests per source IP per 5 minutes before WAF blocks.
+
+# -----------------------------------------------------------------------------
+# Rules: evaluated by CloudFormation before any resource is created.
+# -----------------------------------------------------------------------------
+Rules:
+  DeployOnlyToApSouth1:
+    Assertions:
+      - Assert: !Equals
+          - !Ref AWS::Region
+          - ap-south-1
+        AssertDescription: This stack can only be deployed to ap-south-1 (Asia Pacific, Mumbai).
+
+# -----------------------------------------------------------------------------
+# Conditions
+# -----------------------------------------------------------------------------
+Conditions:
+  IsProd: !Equals
+    - !Ref EnvName
+    - prod
+
+# -----------------------------------------------------------------------------
+# Globals
+# -----------------------------------------------------------------------------
+Globals:
+  Function:
+    Runtime: python3.13
+    Architectures:
+      - arm64
+    CodeUri: ../backend/
+    MemorySize: 256
+    Timeout: 10
+    Environment:
+      Variables:
+        ENV_NAME: !Ref EnvName
+        ALLOWED_ORIGIN: !Ref AllowedOrigin
+        # Table names (read with utils.config.table_name("<name>")). Access
+        # is still limited per function by IAM.
+        TABLE_USERS: !Ref UsersTable
+        TABLE_DONORS: !Ref DonorsTable
+        TABLE_DONOR_LOCATIONS: !Ref DonorLocationsTable
+        TABLE_DONATIONS: !Ref DonationsTable
+        TABLE_SECURITY: !Ref SecurityTable
+        TABLE_CENTRES: !Ref CentresTable
+        TABLE_REFERENCE: !Ref ReferenceTable
+        TABLE_AUDIT: !Ref AuditTable
+
+# -----------------------------------------------------------------------------
+# Resources
+# -----------------------------------------------------------------------------
+Resources:
+  # ---------------------------------------------------------------------------
+  # KMS keys (design 7.7)
+  # Key policies delegate access control to IAM in this account. Individual
+  # Lambda roles receive only the kms actions they need on the specific key
+  # (added with each function). Keys are retained on stack deletion so that
+  # backups and retained data stay readable.
+  # ---------------------------------------------------------------------------
+  DataKey:
+    Type: AWS::KMS::Key
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      Description: !Sub "kbdc-${EnvName}-data: DynamoDB tables and CloudWatch log groups"
+      EnableKeyRotation: true
+      PendingWindowInDays: 30
+      KeyPolicy:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: AllowAccountIamPolicies
+            Effect: Allow
+            Principal:
+              AWS: !Sub "arn:${AWS::Partition}:iam::${AWS::AccountId}:root"
+            Action: kms:*
+            Resource: "*"
+          - Sid: AllowCloudWatchLogsInThisRegion
+            Effect: Allow
+            Principal:
+              Service: !Sub "logs.${AWS::Region}.amazonaws.com"
+            Action:
+              - kms:Encrypt
+              - kms:Decrypt
+              - kms:ReEncrypt*
+              - kms:GenerateDataKey*
+              - kms:Describe*
+            Resource: "*"
+            Condition:
+              ArnLike:
+                kms:EncryptionContext:aws:logs:arn: !Sub "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:*"
+
+  DataKeyAlias:
+    Type: AWS::KMS::Alias
+    Properties:
+      AliasName: !Sub "alias/kbdc-${EnvName}-data"
+      TargetKeyId: !Ref DataKey
+
+  SecretsKey:
+    Type: AWS::KMS::Key
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      Description: !Sub "kbdc-${EnvName}-secrets: Secrets Manager secrets"
+      EnableKeyRotation: true
+      PendingWindowInDays: 30
+      KeyPolicy:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: AllowAccountIamPolicies
+            Effect: Allow
+            Principal:
+              AWS: !Sub "arn:${AWS::Partition}:iam::${AWS::AccountId}:root"
+            Action: kms:*
+            Resource: "*"
+
+  SecretsKeyAlias:
+    Type: AWS::KMS::Alias
+    Properties:
+      AliasName: !Sub "alias/kbdc-${EnvName}-secrets"
+      TargetKeyId: !Ref SecretsKey
+
+  # CloudFront (through Origin Access Control) may decrypt objects only for
+  # this stack's distribution.
+  WebKey:
+    Type: AWS::KMS::Key
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      Description: !Sub "kbdc-${EnvName}-web: S3 frontend bucket"
+      EnableKeyRotation: true
+      PendingWindowInDays: 30
+      KeyPolicy:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: AllowAccountIamPolicies
+            Effect: Allow
+            Principal:
+              AWS: !Sub "arn:${AWS::Partition}:iam::${AWS::AccountId}:root"
+            Action: kms:*
+            Resource: "*"
+          - Sid: AllowCloudFrontOacDecryptForThisDistribution
+            Effect: Allow
+            Principal:
+              Service: cloudfront.amazonaws.com
+            Action: kms:Decrypt
+            Resource: "*"
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub "arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${WebDistribution}"
+
+  WebKeyAlias:
+    Type: AWS::KMS::Alias
+    Properties:
+      AliasName: !Sub "alias/kbdc-${EnvName}-web"
+      TargetKeyId: !Ref WebKey
+
+  # ---------------------------------------------------------------------------
+  # Secrets Manager (design 7.7)
+  # Values are generated by Secrets Manager at deployment time. No secret value
+  # appears in this template or in source control. All secrets are encrypted
+  # with the secrets KMS key. Rotation is manual (runbook in docs/DEPLOYMENT.md).
+  # ---------------------------------------------------------------------------
+
+  # JWT signing key (HS256). Flat JSON because GenerateSecretString fills one
+  # key only:
+  #   {"current_kid": "k1", "current_key": "<64 random alphanumerics>"}
+  # Rotation adds "previous_kid"/"previous_key" and replaces the current pair.
+  JwtKeysSecret:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Name: !Sub "kbdc/${EnvName}/jwt-keys"
+      Description: HS256 signing keys for user JWTs (current and previous).
+      KmsKeyId: !GetAtt SecretsKey.Arn
+      GenerateSecretString:
+        SecretStringTemplate: '{"current_kid": "k1"}'
+        GenerateStringKey: current_key
+        PasswordLength: 64
+        ExcludePunctuation: true
+        IncludeSpace: false
+
+  # HMAC pepper for mobile-number hashes used as DynamoDB keys, also used to
+  # pepper donor PIN hashes and hashed source IPs (Change 001). NOT rotatable
+  # without re-hashing every stored key, and retained on stack deletion so the
+  # stored data stays usable.
+  MobilePepperSecret:
+    Type: AWS::SecretsManager::Secret
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      Name: !Sub "kbdc/${EnvName}/mobile-pepper"
+      Description: HMAC pepper for mobile-number hashes used as keys. Do not rotate without re-hashing.
+      KmsKeyId: !GetAtt SecretsKey.Arn
+      GenerateSecretString:
+        SecretStringTemplate: '{}'
+        GenerateStringKey: pepper
+        PasswordLength: 64
+        ExcludePunctuation: true
+        IncludeSpace: false
+
+  # HMAC key for signed admin page tokens (audit and donor lists; tasks 13.2,
+  # 11.1). Rotating it only invalidates open "next page" links.
+  PageTokenKeySecret:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Name: !Sub "kbdc/${EnvName}/page-token-key"
+      Description: HMAC key for signed administrator page tokens.
+      KmsKeyId: !GetAtt SecretsKey.Arn
+      GenerateSecretString:
+        SecretStringTemplate: '{}'
+        GenerateStringKey: key
+        PasswordLength: 64
+        ExcludePunctuation: true
+        IncludeSpace: false
+
+  # Administrator credentials (Change 001; design 14.4). Created with a
+  # placeholder that contains no password. scripts/set_admin_password.py
+  # stores {username, user_id, salt, hash, iterations}: a PBKDF2 hash only,
+  # never the password. CloudFormation rewrites the value only if the
+  # placeholder below changes, so later deploys keep the operator's value.
+  AdminCredentialsSecret:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Name: !Sub "kbdc/${EnvName}/admin-credentials"
+      Description: Administrator username and PBKDF2 password hash. Set with scripts/set_admin_password.py.
+      KmsKeyId: !GetAtt SecretsKey.Arn
+      SecretString: '{"configured": false}'
+
+  # ---------------------------------------------------------------------------
+  # DynamoDB tables (design 5.1, 5.3)
+  # All tables: on-demand billing, SSE with the data KMS key, point-in-time
+  # recovery (35 days), deletion protection in prod.
+  # Mobile numbers never appear in keys; mobile_hash is an HMAC (task 3.6).
+  # ---------------------------------------------------------------------------
+
+  # T1 accounts and roles. Guard items "MOBILE#<mobile_hash>" share this table
+  # to enforce one account per mobile number.
+  UsersTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "kbdc-${EnvName}-users"
+      BillingMode: PAY_PER_REQUEST
+      DeletionProtectionEnabled: !If [IsProd, true, false]
+      SSESpecification:
+        SSEEnabled: true
+        SSEType: KMS
+        KMSMasterKeyId: !GetAtt DataKey.Arn
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: true
+      AttributeDefinitions:
+        - AttributeName: user_id
+          AttributeType: S
+        - AttributeName: mobile_hash
+          AttributeType: S
+        - AttributeName: staff_role
+          AttributeType: S
+      KeySchema:
+        - AttributeName: user_id
+          KeyType: HASH
+      GlobalSecondaryIndexes:
+        - IndexName: by-mobile
+          KeySchema:
+            - AttributeName: mobile_hash
+              KeyType: HASH
+          Projection:
+            ProjectionType: KEYS_ONLY
+        # Sparse: only admin / super_admin accounts carry staff_role.
+        - IndexName: by-staff-role
+          KeySchema:
+            - AttributeName: staff_role
+              KeyType: HASH
+            - AttributeName: user_id
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+
+  # T2 donor profiles (donor_id = user_id).
+  DonorsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "kbdc-${EnvName}-donors"
+      BillingMode: PAY_PER_REQUEST
+      DeletionProtectionEnabled: !If [IsProd, true, false]
+      SSESpecification:
+        SSEEnabled: true
+        SSEType: KMS
+        KMSMasterKeyId: !GetAtt DataKey.Arn
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: true
+      AttributeDefinitions:
+        - AttributeName: donor_id
+          AttributeType: S
+        - AttributeName: admin_district_key
+          AttributeType: S
+        - AttributeName: admin_name_key
+          AttributeType: S
+      KeySchema:
+        - AttributeName: donor_id
+          KeyType: HASH
+      GlobalSecondaryIndexes:
+        # Admin list view. Address, mobile, coordinates and questionnaire are
+        # deliberately not projected (task 11.1).
+        - IndexName: by-district
+          KeySchema:
+            - AttributeName: admin_district_key
+              KeyType: HASH
+            - AttributeName: admin_name_key
+              KeyType: RANGE
+          Projection:
+            ProjectionType: INCLUDE
+            NonKeyAttributes:
+              - full_name
+              - blood_group
+              - availability
+              - account_status
+              - suppression_until
+              - taluk_id
+              - local_body_id
+
+  # T3 willingness locations = donor search index. No name, phone, address
+  # or consent data is stored here; the search reads those from T2.
+  DonorLocationsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "kbdc-${EnvName}-donor-locations"
+      BillingMode: PAY_PER_REQUEST
+      DeletionProtectionEnabled: !If [IsProd, true, false]
+      SSESpecification:
+        SSEEnabled: true
+        SSEType: KMS
+        KMSMasterKeyId: !GetAtt DataKey.Arn
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: true
+      AttributeDefinitions:
+        - AttributeName: donor_id
+          AttributeType: S
+        - AttributeName: location_key
+          AttributeType: S
+        - AttributeName: bg_district
+          AttributeType: S
+        - AttributeName: area_sort
+          AttributeType: S
+        - AttributeName: geo3_key
+          AttributeType: S
+        - AttributeName: geo4_key
+          AttributeType: S
+      KeySchema:
+        - AttributeName: donor_id
+          KeyType: HASH
+        - AttributeName: location_key
+          KeyType: RANGE
+      GlobalSecondaryIndexes:
+        # Area search: begins_with(area_sort, "<taluk>#<lb>#") narrows from
+        # district to taluk, local body and town with one index.
+        - IndexName: by-area
+          KeySchema:
+            - AttributeName: bg_district
+              KeyType: HASH
+            - AttributeName: area_sort
+              KeyType: RANGE
+          Projection:
+            ProjectionType: INCLUDE
+            NonKeyAttributes:
+              - area_label
+              - lat
+              - lng
+        # Radius search (design 5.5). Sparse: only items with verified
+        # coordinates carry geo keys.
+        - IndexName: by-geo3
+          KeySchema:
+            - AttributeName: geo3_key
+              KeyType: HASH
+            - AttributeName: donor_id
+              KeyType: RANGE
+          Projection:
+            ProjectionType: INCLUDE
+            NonKeyAttributes:
+              - area_label
+              - lat
+              - lng
+        - IndexName: by-geo4
+          KeySchema:
+            - AttributeName: geo4_key
+              KeyType: HASH
+            - AttributeName: donor_id
+              KeyType: RANGE
+          Projection:
+            ProjectionType: INCLUDE
+            NonKeyAttributes:
+              - area_label
+              - lat
+              - lng
+
+  # T4 donation records.
+  DonationsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "kbdc-${EnvName}-donations"
+      BillingMode: PAY_PER_REQUEST
+      DeletionProtectionEnabled: !If [IsProd, true, false]
+      SSESpecification:
+        SSEEnabled: true
+        SSEType: KMS
+        KMSMasterKeyId: !GetAtt DataKey.Arn
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: true
+      AttributeDefinitions:
+        - AttributeName: donor_id
+          AttributeType: S
+        - AttributeName: donation_sk
+          AttributeType: S
+      KeySchema:
+        - AttributeName: donor_id
+          KeyType: HASH
+        - AttributeName: donation_sk
+          KeyType: RANGE
+
+  # T5 refresh tokens and rate-limit counters (OTP challenges and seeker
+  # sessions were removed by Change 001; old items expire by TTL).
+  # Every item has a TTL; code still checks expires_at itself (TTL can lag).
+  SecurityTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "kbdc-${EnvName}-security"
+      BillingMode: PAY_PER_REQUEST
+      DeletionProtectionEnabled: !If [IsProd, true, false]
+      SSESpecification:
+        SSEEnabled: true
+        SSEType: KMS
+        KMSMasterKeyId: !GetAtt DataKey.Arn
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: true
+      TimeToLiveSpecification:
+        AttributeName: ttl
+        Enabled: true
+      AttributeDefinitions:
+        - AttributeName: pk
+          AttributeType: S
+      KeySchema:
+        - AttributeName: pk
+          KeyType: HASH
+
+  # T6 blood centres.
+  CentresTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "kbdc-${EnvName}-centres"
+      BillingMode: PAY_PER_REQUEST
+      DeletionProtectionEnabled: !If [IsProd, true, false]
+      SSESpecification:
+        SSEEnabled: true
+        SSEType: KMS
+        KMSMasterKeyId: !GetAtt DataKey.Arn
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: true
+      AttributeDefinitions:
+        - AttributeName: centre_id
+          AttributeType: S
+        - AttributeName: status_area_key
+          AttributeType: S
+        - AttributeName: area_sort
+          AttributeType: S
+      KeySchema:
+        - AttributeName: centre_id
+          KeyType: HASH
+      GlobalSecondaryIndexes:
+        # Public directory (status "verified"), admin lists by status, radius.
+        - IndexName: by-status-area
+          KeySchema:
+            - AttributeName: status_area_key
+              KeyType: HASH
+            - AttributeName: area_sort
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+
+  # T7 geography, blood groups, questionnaire versions, platform settings.
+  ReferenceTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "kbdc-${EnvName}-reference"
+      BillingMode: PAY_PER_REQUEST
+      DeletionProtectionEnabled: !If [IsProd, true, false]
+      SSESpecification:
+        SSEEnabled: true
+        SSEType: KMS
+        KMSMasterKeyId: !GetAtt DataKey.Arn
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: true
+      AttributeDefinitions:
+        - AttributeName: pk
+          AttributeType: S
+        - AttributeName: sk
+          AttributeType: S
+      KeySchema:
+        - AttributeName: pk
+          KeyType: HASH
+        - AttributeName: sk
+          KeyType: RANGE
+
+  # T8 append-only audit events. No TTL until AD-013 sets retention.
+  AuditTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "kbdc-${EnvName}-audit"
+      BillingMode: PAY_PER_REQUEST
+      DeletionProtectionEnabled: !If [IsProd, true, false]
+      SSESpecification:
+        SSEEnabled: true
+        SSEType: KMS
+        KMSMasterKeyId: !GetAtt DataKey.Arn
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: true
+      AttributeDefinitions:
+        - AttributeName: target
+          AttributeType: S
+        - AttributeName: event_sk
+          AttributeType: S
+        - AttributeName: day
+          AttributeType: S
+        - AttributeName: actor_id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: target
+          KeyType: HASH
+        - AttributeName: event_sk
+          KeyType: RANGE
+      GlobalSecondaryIndexes:
+        - IndexName: by-day
+          KeySchema:
+            - AttributeName: day
+              KeyType: HASH
+            - AttributeName: event_sk
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+        - IndexName: by-actor
+          KeySchema:
+            - AttributeName: actor_id
+              KeyType: HASH
+            - AttributeName: event_sk
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+
+  # ---------------------------------------------------------------------------
+  # Frontend hosting: private S3 bucket behind CloudFront (design 8.2)
+  # The bucket name is explicit so the CloudFront origin can be built with
+  # !Sub instead of !GetAtt. That avoids a dependency cycle between the
+  # bucket, its KMS key policy (which names the distribution) and the
+  # distribution.
+  # ---------------------------------------------------------------------------
+  WebBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub "kbdc-${EnvName}-web-${AWS::AccountId}"
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: aws:kms
+              KMSMasterKeyID: !GetAtt WebKey.Arn
+            BucketKeyEnabled: true
+      VersioningConfiguration:
+        Status: Enabled
+      LifecycleConfiguration:
+        Rules:
+          - Id: ExpireOldVersions
+            Status: Enabled
+            NoncurrentVersionExpiration:
+              NoncurrentDays: 30
+            AbortIncompleteMultipartUpload:
+              DaysAfterInitiation: 7
+
+  WebBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref WebBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: AllowCloudFrontOacReadForThisDistribution
+            Effect: Allow
+            Principal:
+              Service: cloudfront.amazonaws.com
+            Action: s3:GetObject
+            Resource: !Sub "${WebBucket.Arn}/*"
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub "arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${WebDistribution}"
+          - Sid: DenyInsecureTransport
+            Effect: Deny
+            Principal: "*"
+            Action: s3:*
+            Resource:
+              - !GetAtt WebBucket.Arn
+              - !Sub "${WebBucket.Arn}/*"
+            Condition:
+              Bool:
+                aws:SecureTransport: "false"
+
+  WebOriginAccessControl:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub "kbdc-${EnvName}-web-oac"
+        Description: Signed CloudFront access to the private frontend bucket.
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  # Security headers (design 8.2, 10.4). connect-src allows only this stack's
+  # REST API.
+  WebSecurityHeadersPolicy:
+    Type: AWS::CloudFront::ResponseHeadersPolicy
+    Properties:
+      ResponseHeadersPolicyConfig:
+        Name: !Sub "kbdc-${EnvName}-security-headers"
+        Comment: HSTS, CSP, nosniff, frame denial, referrer and permissions policies.
+        SecurityHeadersConfig:
+          StrictTransportSecurity:
+            AccessControlMaxAgeSec: 31536000
+            IncludeSubdomains: true
+            Preload: false
+            Override: true
+          ContentSecurityPolicy:
+            ContentSecurityPolicy: !Sub >-
+              default-src 'self'; script-src 'self'; style-src 'self';
+              img-src 'self' data:;
+              connect-src 'self' https://${KbdcApi}.execute-api.${AWS::Region}.amazonaws.com;
+              frame-ancestors 'none'; base-uri 'self'; form-action 'self';
+              object-src 'none'
+            Override: true
+          ContentTypeOptions:
+            Override: true
+          FrameOptions:
+            FrameOption: DENY
+            Override: true
+          ReferrerPolicy:
+            ReferrerPolicy: strict-origin-when-cross-origin
+            Override: true
+        CustomHeadersConfig:
+          Items:
+            - Header: Permissions-Policy
+              Value: "geolocation=(), camera=(), microphone=(), payment=()"
+              Override: true
+
+  WebDistribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        Comment: !Sub "kbdc-${EnvName} frontend"
+        DefaultRootObject: index.html
+        HttpVersion: http2and3
+        IPV6Enabled: true
+        PriceClass: PriceClass_200
+        ViewerCertificate:
+          CloudFrontDefaultCertificate: true
+        Origins:
+          - Id: web-s3
+            DomainName: !Sub "kbdc-${EnvName}-web-${AWS::AccountId}.s3.${AWS::Region}.amazonaws.com"
+            OriginAccessControlId: !GetAtt WebOriginAccessControl.Id
+            S3OriginConfig:
+              OriginAccessIdentity: ""
+        DefaultCacheBehavior:
+          TargetOriginId: web-s3
+          ViewerProtocolPolicy: redirect-to-https
+          AllowedMethods:
+            - GET
+            - HEAD
+          CachedMethods:
+            - GET
+            - HEAD
+          Compress: true
+          # AWS managed policy "Managing-CachingOptimized".
+          CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+          ResponseHeadersPolicyId: !Ref WebSecurityHeadersPolicy
+
+  # ---------------------------------------------------------------------------
+  # API Gateway REST API (design 8.2 - 8.6)
+  # Routes and Lambda authorizers are added by the tasks that create the
+  # functions (4.1 onwards). Execution logging and data tracing are off so
+  # request bodies are never logged; access logs record request metadata only.
+  # ---------------------------------------------------------------------------
+  ApiAccessLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/aws/apigateway/kbdc-${EnvName}-api-access"
+      RetentionInDays: !Ref LogRetentionDays
+      KmsKeyId: !GetAtt DataKey.Arn
+
+  # API Gateway needs an account-level role to write logs to CloudWatch.
+  # Note: AWS::ApiGateway::Account is a per-account, per-region setting. If
+  # another stack in this account and region already sets it, both point to a
+  # role with the same AWS managed permissions.
+  ApiGatewayCloudWatchRole:
+    Type: AWS::IAM::Role
+    Properties:
+      Description: Allows API Gateway to push access logs to CloudWatch Logs.
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: apigateway.amazonaws.com
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals:
+                aws:SourceAccount: !Ref AWS::AccountId
+      ManagedPolicyArns:
+        - !Sub "arn:${AWS::Partition}:iam::aws:policy/service-role/AmazonAPIGatewayPushToCloudWatchLogs"
+
+  ApiGatewayAccount:
+    Type: AWS::ApiGateway::Account
+    Properties:
+      CloudWatchRoleArn: !GetAtt ApiGatewayCloudWatchRole.Arn
+
+  KbdcApi:
+    Type: AWS::Serverless::Api
+    DependsOn: ApiGatewayAccount
+    Properties:
+      Name: !Sub "kbdc-${EnvName}-api"
+      StageName: !Ref EnvName
+      OpenApiVersion: "3.0.1"
+      EndpointConfiguration:
+        Type: REGIONAL
+      TracingEnabled: false
+      # Lambda TOKEN authorizers (design 7.2). No default authorizer: every
+      # route names its authorizer explicitly, public routes name none.
+      # ReauthorizeEvery 0 disables result caching.
+      Auth:
+        AddDefaultAuthorizerToCorsPreflight: false
+        Authorizers:
+          UserAuthorizer:
+            FunctionArn: !GetAtt UserAuthorizerFunction.Arn
+            FunctionPayloadType: TOKEN
+            Identity:
+              Header: Authorization
+              ValidationExpression: "^Bearer [A-Za-z0-9_\\-]+\\.[A-Za-z0-9_\\-]+\\.[A-Za-z0-9_\\-]+$"
+              ReauthorizeEvery: 0
+      Cors:
+        AllowOrigin: !Sub "'${AllowedOrigin}'"
+        AllowHeaders: "'Authorization,Content-Type'"
+        AllowMethods: "'GET,POST,PUT,DELETE,OPTIONS'"
+        MaxAge: "'600'"
+      # Request bodies (design 8.3): API Gateway checks shape, types, lengths
+      # and rejects extra properties before Lambda runs; Lambda re-validates.
+      Models:
+        # Sign-in bodies (Change 001; design 14.3, 14.4).
+        PinLoginRequest:
+          type: object
+          required: [mobile, pin]
+          additionalProperties: false
+          properties:
+            mobile: {type: string, minLength: 1, maxLength: 32}
+            pin: {type: string, minLength: 1, maxLength: 10}
+        AdminLoginRequest:
+          type: object
+          required: [username, password]
+          additionalProperties: false
+          properties:
+            username: {type: string, minLength: 1, maxLength: 64}
+            password: {type: string, minLength: 1, maxLength: 128}
+        AdminPinResetRequest:
+          type: object
+          required: [pin, reason]
+          additionalProperties: false
+          properties:
+            pin: {type: string, minLength: 4, maxLength: 6}
+            reason: {type: string, minLength: 3, maxLength: 300}
+        # Change 003: permanent donor deletion needs a reason and the word DELETE.
+        AdminDonorDeleteRequest:
+          type: object
+          required: [reason, confirm]
+          additionalProperties: false
+          properties:
+            reason: {type: string, minLength: 3, maxLength: 300}
+            confirm: {type: string, minLength: 1, maxLength: 20}
+        RefreshRequest:
+          type: object
+          required: [refresh_token]
+          additionalProperties: false
+          properties:
+            refresh_token: {type: string, minLength: 1, maxLength: 256}
+        LogoutRequest:
+          type: object
+          additionalProperties: false
+          properties:
+            refresh_token: {type: string, minLength: 1, maxLength: 256}
+        DonorCreateRequest:
+          type: object
+          additionalProperties: false
+          required: [mobile, pin, full_name, address, pin_code, district_id, taluk_id, blood_group,
+                     questionnaire, willingness_locations, privacy_notice_accepted, privacy_notice_version,
+                     listing_consent, contact_consent]
+          properties:
+            # Public registration (Change 001): mobile number and PIN in the body.
+            mobile: {type: string, minLength: 1, maxLength: 32}
+            pin: {type: string, minLength: 1, maxLength: 10}
+            full_name: {type: string, minLength: 1, maxLength: 200}
+            address: {type: string, minLength: 1, maxLength: 600}
+            pin_code: {type: string, minLength: 6, maxLength: 6}
+            district_id: {type: string, minLength: 1, maxLength: 64}
+            taluk_id: {type: string, minLength: 1, maxLength: 64}
+            local_body_id: {type: [string, "null"], minLength: 1, maxLength: 64}
+            blood_group: {type: string, minLength: 1, maxLength: 64}
+            questionnaire: {type: object}
+            willingness_locations:
+              type: array
+              minItems: 1
+              maxItems: 20
+              items:
+                type: object
+                additionalProperties: false
+                required: [district_id, taluk_id]
+                properties:
+                  district_id: {type: string, minLength: 1, maxLength: 64}
+                  taluk_id: {type: string, minLength: 1, maxLength: 64}
+                  local_body_id: {type: [string, "null"], minLength: 1, maxLength: 64}
+                  town_id: {type: [string, "null"], maxLength: 64}
+            privacy_notice_accepted: {type: boolean}
+            privacy_notice_version: {type: string, minLength: 1, maxLength: 40}
+            listing_consent: {type: boolean}
+            contact_consent: {type: boolean}
+            availability: {type: string, enum: [available, unavailable]}
+        DonorUpdateRequest:
+          type: object
+          additionalProperties: false
+          required: [version]
+          properties:
+            version: {type: integer, minimum: 1}
+            full_name: {type: string, minLength: 1, maxLength: 200}
+            address: {type: string, minLength: 1, maxLength: 600}
+            pin_code: {type: string, minLength: 6, maxLength: 6}
+            district_id: {type: string, minLength: 1, maxLength: 64}
+            taluk_id: {type: string, minLength: 1, maxLength: 64}
+            local_body_id: {type: [string, "null"], minLength: 1, maxLength: 64}
+            blood_group: {type: string, minLength: 1, maxLength: 64}
+            questionnaire: {type: object}
+            availability: {type: string, enum: [available, unavailable]}
+            listing_consent: {type: boolean}
+            contact_consent: {type: boolean}
+            privacy_notice_version: {type: string, minLength: 1, maxLength: 40}
+        DeactivateRequest:
+          type: object
+          additionalProperties: false
+          required: [confirm]
+          properties:
+            confirm: {type: boolean}
+        # Administrator bodies (task 11.6). Consent, availability and notice
+        # fields are not allowed for administrators (A-13), so they are absent.
+        AdminDonorUpdateRequest:
+          type: object
+          additionalProperties: false
+          required: [version]
+          properties:
+            version: {type: integer, minimum: 1}
+            full_name: {type: string, minLength: 1, maxLength: 200}
+            address: {type: string, minLength: 1, maxLength: 600}
+            pin_code: {type: string, minLength: 6, maxLength: 6}
+            district_id: {type: string, minLength: 1, maxLength: 64}
+            taluk_id: {type: string, minLength: 1, maxLength: 64}
+            local_body_id: {type: [string, "null"], minLength: 1, maxLength: 64}
+            blood_group: {type: string, minLength: 1, maxLength: 64}
+            questionnaire: {type: object}
+            account_status: {type: string, enum: [suspended, active]}
+            reason: {type: string, minLength: 3, maxLength: 300}
+        AdminCoordinatesRequest:
+          type: object
+          additionalProperties: false
+          required: [version, target, coordinates]
+          properties:
+            version: {type: integer, minimum: 1}
+            target: {type: string, enum: [location, residence]}
+            location_key: {type: string, minLength: 5, maxLength: 300}
+            coordinates:
+              type: [object, "null"]
+              additionalProperties: false
+              required: [lat, lng]
+              properties:
+                lat: {type: number}
+                lng: {type: number}
+            source: {type: string, minLength: 3, maxLength: 100}
+        AdminDonationUpdateRequest:
+          type: object
+          additionalProperties: false
+          required: [action, reason]
+          properties:
+            action: {type: string, enum: [correct, void]}
+            donation_date: {type: string, pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"}
+            reason: {type: string, minLength: 3, maxLength: 300}
+        # Centre bodies (task 11.5). Status is set only through updates;
+        # verified_by / verified_at are set by the server.
+        # Change 002: phone and local body optional; ownership, category, NACO flag added.
+        # No enum lists for ownership and category: CloudFormation rejects a bare null in a template,
+        # so Lambda (centre_service.OWNERSHIP, CATEGORIES) checks the allowed values.
+        AdminCentreCreateRequest:
+          type: object
+          additionalProperties: false
+          required: [name, address, pin_code, district_id, taluk_id]
+          properties:
+            name: {type: string, minLength: 2, maxLength: 200}
+            address: {type: string, minLength: 1, maxLength: 600}
+            pin_code: {type: string, minLength: 6, maxLength: 6}
+            phone: {type: [string, "null"], minLength: 6, maxLength: 20}
+            district_id: {type: string, minLength: 1, maxLength: 64}
+            taluk_id: {type: string, minLength: 1, maxLength: 64}
+            local_body_id: {type: [string, "null"], minLength: 1, maxLength: 64}
+            ownership: {type: [string, "null"], maxLength: 20}
+            category: {type: [string, "null"], maxLength: 10}
+            category_note: {type: [string, "null"], minLength: 3, maxLength: 200}
+            naco_supported: {type: [boolean, "null"]}
+            directions_url: {type: [string, "null"], maxLength: 2048}
+            coords:
+              type: [object, "null"]
+              additionalProperties: false
+              required: [lat, lng]
+              properties:
+                lat: {type: number}
+                lng: {type: number}
+        AdminCentreUpdateRequest:
+          type: object
+          additionalProperties: false
+          required: [version]
+          properties:
+            version: {type: integer, minimum: 1}
+            name: {type: string, minLength: 2, maxLength: 200}
+            address: {type: string, minLength: 1, maxLength: 600}
+            pin_code: {type: string, minLength: 6, maxLength: 6}
+            phone: {type: [string, "null"], minLength: 6, maxLength: 20}
+            district_id: {type: string, minLength: 1, maxLength: 64}
+            taluk_id: {type: string, minLength: 1, maxLength: 64}
+            local_body_id: {type: [string, "null"], minLength: 1, maxLength: 64}
+            ownership: {type: [string, "null"], maxLength: 20}
+            category: {type: [string, "null"], maxLength: 10}
+            category_note: {type: [string, "null"], minLength: 3, maxLength: 200}
+            naco_supported: {type: [boolean, "null"]}
+            directions_url: {type: [string, "null"], maxLength: 2048}
+            coords:
+              type: [object, "null"]
+              additionalProperties: false
+              required: [lat, lng]
+              properties:
+                lat: {type: number}
+                lng: {type: number}
+            authorisation_status: {type: string, enum: [pending, verified, rejected, revoked]}
+            evidence_reference: {type: string, minLength: 3, maxLength: 300}
+        # Keys must match utils.config.SETTINGS_SCHEMA; bounds are checked in Lambda.
+        SettingsUpdateRequest:
+          type: object
+          additionalProperties: false
+          minProperties: 1
+          properties:
+            version: {type: integer, minimum: 1}
+            custom_radius_min_km: {type: integer}
+            custom_radius_max_km: {type: integer}
+            max_willingness_locations: {type: integer}
+            radius_search_enabled: {type: boolean}
+            allow_residence_coordinates: {type: boolean}
+            audit_store_source_ip: {type: boolean}
+            directions_allowed_hosts:
+              type: array
+              minItems: 1
+              maxItems: 20
+              items: {type: string, minLength: 1, maxLength: 253}
+        # Reference bodies differ per type; Lambda applies the per-type schema.
+        AdminReferenceRequest:
+          type: object
+          maxProperties: 12
+        DonationReportRequest:
+          type: object
+          additionalProperties: false
+          required: [donation_date]
+          properties:
+            donation_date: {type: string, pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"}
+        # District is checked in Lambda (required for every search, including
+        # radius searches, whose origin town is looked up under its local body).
+        SearchRequest:
+          type: object
+          additionalProperties: false
+          required: [blood_group]
+          properties:
+            blood_group: {type: string, minLength: 1, maxLength: 64}
+            district_id: {type: string, minLength: 1, maxLength: 64}
+            taluk_id: {type: [string, "null"], maxLength: 64}
+            local_body_id: {type: [string, "null"], maxLength: 64}
+            town_id: {type: [string, "null"], maxLength: 64}
+            page_token: {type: [string, "null"], maxLength: 1024}
+            radius:
+              type: [object, "null"]
+              additionalProperties: false
+              required: [km, origin_town_id]
+              properties:
+                km: {type: number, minimum: 0, maximum: 1000}
+                origin_town_id: {type: string, minLength: 1, maxLength: 64}
+        WillingnessReplaceRequest:
+          type: object
+          additionalProperties: false
+          required: [version, locations]
+          properties:
+            version: {type: integer, minimum: 1}
+            locations:
+              type: array
+              minItems: 1
+              maxItems: 20
+              items:
+                type: object
+                additionalProperties: false
+                required: [district_id, taluk_id]
+                properties:
+                  district_id: {type: string, minLength: 1, maxLength: 64}
+                  taluk_id: {type: string, minLength: 1, maxLength: 64}
+                  local_body_id: {type: [string, "null"], minLength: 1, maxLength: 64}
+                  town_id: {type: [string, "null"], maxLength: 64}
+      # Stage default throttling plus stricter limits on the sign-in and
+      # registration routes (design 8.6, 14.7). Resource paths encode "/" as "~1".
+      MethodSettings:
+        - ResourcePath: "/*"
+          HttpMethod: "*"
+          ThrottlingRateLimit: !Ref ApiThrottleRate
+          ThrottlingBurstLimit: !Ref ApiThrottleBurst
+          MetricsEnabled: true
+          LoggingLevel: "OFF"
+          DataTraceEnabled: false
+        - ResourcePath: "/~1auth~1pin"
+          HttpMethod: POST
+          ThrottlingRateLimit: !Ref AuthThrottleRate
+          ThrottlingBurstLimit: !Ref AuthThrottleBurst
+          MetricsEnabled: true
+          LoggingLevel: "OFF"
+          DataTraceEnabled: false
+        - ResourcePath: "/~1auth~1admin"
+          HttpMethod: POST
+          ThrottlingRateLimit: !Ref AuthThrottleRate
+          ThrottlingBurstLimit: !Ref AuthThrottleBurst
+          MetricsEnabled: true
+          LoggingLevel: "OFF"
+          DataTraceEnabled: false
+        - ResourcePath: "/~1donors"
+          HttpMethod: POST
+          ThrottlingRateLimit: !Ref AuthThrottleRate
+          ThrottlingBurstLimit: !Ref AuthThrottleBurst
+          MetricsEnabled: true
+          LoggingLevel: "OFF"
+          DataTraceEnabled: false
+      AccessLogSetting:
+        DestinationArn: !GetAtt ApiAccessLogGroup.Arn
+        # resourcePath is the route template (for example /admin/donors/{id}),
+        # so IDs, query strings, bodies and source IPs are not recorded.
+        Format: >-
+          {"requestId":"$context.requestId","time":"$context.requestTime",
+          "method":"$context.httpMethod","resource":"$context.resourcePath",
+          "status":"$context.status","latencyMs":"$context.responseLatency",
+          "integrationStatus":"$context.integrationStatus",
+          "wafStatus":"$context.wafResponseCode",
+          "authorizerError":"$context.authorizer.error"}
+      # Errors raised by API Gateway itself (before Lambda) use the same
+      # envelope as Lambda errors (design 4.4) and carry CORS headers so the
+      # browser can read them.
+      GatewayResponses:
+        UNAUTHORIZED:
+          StatusCode: 401
+          ResponseParameters:
+            Headers:
+              Access-Control-Allow-Origin: !Sub "'${AllowedOrigin}'"
+          ResponseTemplates:
+            application/json: '{"error":{"code":"UNAUTHENTICATED","message":"Please sign in to continue."},"request_id":"$context.requestId"}'
+        ACCESS_DENIED:
+          StatusCode: 403
+          ResponseParameters:
+            Headers:
+              Access-Control-Allow-Origin: !Sub "'${AllowedOrigin}'"
+          ResponseTemplates:
+            application/json: '{"error":{"code":"FORBIDDEN","message":"You do not have permission to do this."},"request_id":"$context.requestId"}'
+        WAF_FILTERED:
+          StatusCode: 403
+          ResponseParameters:
+            Headers:
+              Access-Control-Allow-Origin: !Sub "'${AllowedOrigin}'"
+          ResponseTemplates:
+            application/json: '{"error":{"code":"FORBIDDEN","message":"The request was blocked."},"request_id":"$context.requestId"}'
+        BAD_REQUEST_BODY:
+          StatusCode: 400
+          ResponseParameters:
+            Headers:
+              Access-Control-Allow-Origin: !Sub "'${AllowedOrigin}'"
+          ResponseTemplates:
+            application/json: '{"error":{"code":"VALIDATION_ERROR","message":"The request body is invalid."},"request_id":"$context.requestId"}'
+        BAD_REQUEST_PARAMETERS:
+          StatusCode: 400
+          ResponseParameters:
+            Headers:
+              Access-Control-Allow-Origin: !Sub "'${AllowedOrigin}'"
+          ResponseTemplates:
+            application/json: '{"error":{"code":"VALIDATION_ERROR","message":"Required request parameters are missing or invalid."},"request_id":"$context.requestId"}'
+        THROTTLED:
+          StatusCode: 429
+          ResponseParameters:
+            Headers:
+              Access-Control-Allow-Origin: !Sub "'${AllowedOrigin}'"
+          ResponseTemplates:
+            application/json: '{"error":{"code":"RATE_LIMITED","message":"Too many requests. Please wait and try again."},"request_id":"$context.requestId"}'
+        DEFAULT_4XX:
+          ResponseParameters:
+            Headers:
+              Access-Control-Allow-Origin: !Sub "'${AllowedOrigin}'"
+          ResponseTemplates:
+            application/json: '{"error":{"code":"BAD_REQUEST","message":"The request could not be processed."},"request_id":"$context.requestId"}'
+        DEFAULT_5XX:
+          ResponseParameters:
+            Headers:
+              Access-Control-Allow-Origin: !Sub "'${AllowedOrigin}'"
+          ResponseTemplates:
+            application/json: '{"error":{"code":"INTERNAL_ERROR","message":"Something went wrong. Please try again."},"request_id":"$context.requestId"}'
+
+  # ---------------------------------------------------------------------------
+  # Lambda authorizers (task 4.1; design 7.2, 8.5)
+  # Each function: own log group (retention + KMS), read access to the
+  # jwt-keys secret only, no DynamoDB access.
+  # ---------------------------------------------------------------------------
+  UserAuthorizerLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/aws/lambda/kbdc-${EnvName}-user-authorizer"
+      RetentionInDays: !Ref LogRetentionDays
+      KmsKeyId: !GetAtt DataKey.Arn
+
+  UserAuthorizerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub "kbdc-${EnvName}-user-authorizer"
+      Description: Validates user access JWTs for API Gateway.
+      Handler: functions/authorizer.user_handler
+      LoggingConfig:
+        LogGroup: !Ref UserAuthorizerLogGroup
+      Environment:
+        Variables:
+          SECRET_JWT_KEYS: !Ref JwtKeysSecret
+      Policies:
+        - Statement:
+            - Sid: ReadJwtKeys
+              Effect: Allow
+              Action: secretsmanager:GetSecretValue
+              Resource: !Ref JwtKeysSecret
+            - Sid: DecryptSecretsViaSecretsManager
+              Effect: Allow
+              Action: kms:Decrypt
+              Resource: !GetAtt SecretsKey.Arn
+              Condition:
+                StringEquals:
+                  kms:ViaService: !Sub "secretsmanager.${AWS::Region}.amazonaws.com"
+
+  # ---------------------------------------------------------------------------
+  # Auth function (task 4.5, Change 001; design 4.1, 8.5, 14.3, 14.4)
+  # ---------------------------------------------------------------------------
+  AuthLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/aws/lambda/kbdc-${EnvName}-auth"
+      RetentionInDays: !Ref LogRetentionDays
+      KmsKeyId: !GetAtt DataKey.Arn
+
+  AuthFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub "kbdc-${EnvName}-auth"
+      Description: Donor PIN sign-in, administrator password sign-in, token refresh and logout.
+      Handler: functions/auth_handler.handler
+      # PBKDF2 (210,000 / 600,000 iterations) needs CPU; more memory gives a
+      # larger CPU share and keeps sign-in fast.
+      MemorySize: 512
+      LoggingConfig:
+        LogGroup: !Ref AuthLogGroup
+      Environment:
+        Variables:
+          SECRET_JWT_KEYS: !Ref JwtKeysSecret
+          SECRET_MOBILE_PEPPER: !Ref MobilePepperSecret
+          SECRET_ADMIN_CREDENTIALS: !Ref AdminCredentialsSecret
+      Policies:
+        - Statement:
+            # No PutItem: accounts are created by registration (donor
+            # function) and set_admin_password.py, never by sign-in.
+            - Sid: UsersTable
+              Effect: Allow
+              Action: [dynamodb:GetItem, dynamodb:UpdateItem]
+              Resource: !GetAtt UsersTable.Arn
+            - Sid: DonorsTableRead
+              Effect: Allow
+              Action: dynamodb:GetItem
+              Resource: !GetAtt DonorsTable.Arn
+            - Sid: SecurityTable
+              Effect: Allow
+              Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:UpdateItem, dynamodb:DeleteItem]
+              Resource: !GetAtt SecurityTable.Arn
+            - Sid: ReferenceSettingsRead
+              Effect: Allow
+              Action: [dynamodb:GetItem, dynamodb:Query]
+              Resource: !GetAtt ReferenceTable.Arn
+            - Sid: AuditAppendOnly
+              Effect: Allow
+              Action: dynamodb:PutItem
+              Resource: !GetAtt AuditTable.Arn
+            - Sid: DataKeyViaDynamoDB
+              Effect: Allow
+              Action: [kms:Decrypt, kms:Encrypt, kms:GenerateDataKey*, kms:DescribeKey]
+              Resource: !GetAtt DataKey.Arn
+              Condition:
+                StringEquals:
+                  kms:ViaService: !Sub "dynamodb.${AWS::Region}.amazonaws.com"
+            - Sid: ReadSecrets
+              Effect: Allow
+              Action: secretsmanager:GetSecretValue
+              Resource:
+                - !Ref JwtKeysSecret
+                - !Ref MobilePepperSecret
+                - !Ref AdminCredentialsSecret
+            - Sid: DecryptSecretsViaSecretsManager
+              Effect: Allow
+              Action: kms:Decrypt
+              Resource: !GetAtt SecretsKey.Arn
+              Condition:
+                StringEquals:
+                  kms:ViaService: !Sub "secretsmanager.${AWS::Region}.amazonaws.com"
+      Events:
+        PinLogin:
+          Type: Api
+          Properties:
+            RestApiId: !Ref KbdcApi
+            Path: /auth/pin
+            Method: post
+            RequestModel:
+              Model: PinLoginRequest
+              Required: true
+              ValidateBody: true
+        AdminLogin:
+          Type: Api
+          Properties:
+            RestApiId: !Ref KbdcApi
+            Path: /auth/admin
+            Method: post
+            RequestModel:
+              Model: AdminLoginRequest
+              Required: true
+              ValidateBody: true
+        Refresh:
+          Type: Api
+          Properties:
+            RestApiId: !Ref KbdcApi
+            Path: /auth/refresh
+            Method: post
+            RequestModel:
+              Model: RefreshRequest
+              Required: true
+              ValidateBody: true
+        Logout:
+          Type: Api
+          Properties:
+            RestApiId: !Ref KbdcApi
+            Path: /auth/logout
+            Method: post
+            Auth:
+              Authorizer: UserAuthorizer
+            RequestModel:
+              Model: LogoutRequest
+              Required: false
+              ValidateBody: true
+
+  # ---------------------------------------------------------------------------
+  # Donor function (task 5.6, Change 001; design 8.5, 14.3)
+  # Public registration (POST /donors) creates the account, mobile guard,
+  # profile and audit events in one transaction and issues tokens, so this
+  # function needs users PutItem, the security table (rate limits and
+  # refresh tokens), the mobile pepper and the JWT keys.
+  # ---------------------------------------------------------------------------
+  DonorLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/aws/lambda/kbdc-${EnvName}-donor"
+      RetentionInDays: !Ref LogRetentionDays
+      KmsKeyId: !GetAtt DataKey.Arn
+
+  DonorFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub "kbdc-${EnvName}-donor"
+      Description: Public donor registration, profile, consent, availability, willingness locations, donations and deactivation.
+      Handler: functions/donor_handler.handler
+      # PBKDF2 PIN hashing at registration (design 14.3): more memory, more CPU.
+      MemorySize: 512
+      LoggingConfig:
+        LogGroup: !Ref DonorLogGroup
+      Environment:
+        Variables:
+          SECRET_JWT_KEYS: !Ref JwtKeysSecret
+          SECRET_MOBILE_PEPPER: !Ref MobilePepperSecret
+      Policies:
+        - Statement:
+            # PutItem: new account and mobile guard items at registration.
+            - Sid: UsersTable
+              Effect: Allow
+              Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:UpdateItem]
+              Resource: !GetAtt UsersTable.Arn
+            # Registration rate limits and the refresh token issued at registration.
+            - Sid: SecurityTable
+              Effect: Allow
+              Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:UpdateItem]
+              Resource: !GetAtt SecurityTable.Arn
+            - Sid: DonorsTable
+              Effect: Allow
+              Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:UpdateItem]
+              Resource: !GetAtt DonorsTable.Arn
+            - Sid: DonorLocationsTable
+              Effect: Allow
+              Action: [dynamodb:Query, dynamodb:PutItem, dynamodb:DeleteItem]
+              Resource: !GetAtt DonorLocationsTable.Arn
+            # PutItem only (inside the donation transaction); donors cannot
+            # update or delete donation records (A-06).
+            - Sid: DonationsTable
+              Effect: Allow
+              Action: [dynamodb:Query, dynamodb:PutItem]
+              Resource: !GetAtt DonationsTable.Arn
+            - Sid: ReferenceTableRead
+              Effect: Allow
+              Action: [dynamodb:GetItem, dynamodb:Query]
+              Resource: !GetAtt ReferenceTable.Arn
+            - Sid: AuditAppendOnly
+              Effect: Allow
+              Action: dynamodb:PutItem
+              Resource: !GetAtt AuditTable.Arn
+            - Sid: DataKeyViaDynamoDB
+              Effect: Allow
+              Action: [kms:Decrypt, kms:Encrypt, kms:GenerateDataKey*, kms:DescribeKey]
+              Resource: !GetAtt DataKey.Arn
+              Condition:
+                StringEquals:
+                  kms:ViaService: !Sub "dynamodb.${AWS::Region}.amazonaws.com"
+            - Sid: ReadSecrets
+              Effect: Allow
+              Action: secretsmanager:GetSecretValue
+              Resource:
+                - !Ref JwtKeysSecret
+                - !Ref MobilePepperSecret
+            - Sid: DecryptSecretsViaSecretsManager
+              Effect: Allow
+              Action: kms:Decrypt
+              Resource: !GetAtt SecretsKey.Arn
+              Condition:
+                StringEquals:
+                  kms:ViaService: !Sub "secretsmanager.${AWS::Region}.amazonaws.com"
+      Events:
+        # Public since Change 001: no authorizer; WAF auth rule and stricter
+        # method throttling apply (design 14.7).
+        CreateProfile:
+          Type: Api
+          Properties:
+            RestApiId: !Ref KbdcApi
+            Path: /donors
+            Method: post
+            RequestModel:
+              Model: DonorCreateRequest
+              Required: true
+              ValidateBody: true
+        GetProfile:
+          Type: Api
+          Properties:
+            RestApiId: !Ref KbdcApi
+            Path: /donors/me
+            Method: get
+            Auth:
+              Authorizer: UserAuthorizer
+        UpdateProfile:
+          Type: Api
+          Properties:
+            RestApiId: !Ref KbdcApi
+            Path: /donors/me
+            Method: put
+            Auth:
+              Authorizer: UserAuthorizer
+            RequestModel:
+              Model: DonorUpdateRequest
+              Required: true
+              ValidateBody: true
+        Deactivate:
+          Type: Api
+          Properties:
+            RestApiId: !Ref KbdcApi
+            Path: /donors/me/deactivate
+            Method: post
+            Auth:
+              Authorizer: UserAuthorizer
+            RequestModel:
+              Model: DeactivateRequest
+              Required: true
+              ValidateBody: true
+        ReplaceWillingness:
+          Type: Api
+          Properties:
+            RestApiId: !Ref KbdcApi
+            Path: /donors/me/willingness-locations
+            Method: put
+            Auth:
+              Authorizer: UserAuthorizer
+            RequestModel:
+              Model: WillingnessReplaceRequest
+              Required: true
+              ValidateBody: true
+        ReportDonation:
+          Type: Api
+          Properties:
+            RestApiId: !Ref KbdcApi
+            Path: /donors/me/donations
+            Method: post
+            Auth:
+              Authorizer: UserAuthorizer
+            RequestModel:
+              Model: DonationReportRequest
+              Required: true
+              ValidateBody: true
+
+  # ---------------------------------------------------------------------------
+  # Donor search function (task 8.5, Change 001; design 8.5, 14.5)
+  # Public. Reads donors (BatchGet) and the location indexes, writes audit
+  # events, reads the page-token key to sign "next page" tokens. No users or
+  # security table (the phone number is on the donor profile).
+  # ---------------------------------------------------------------------------
+  SearchLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/aws/lambda/kbdc-${EnvName}-search"
+      RetentionInDays: !Ref LogRetentionDays
+      KmsKeyId: !GetAtt DataKey.Arn
+
+  SearchFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub "kbdc-${EnvName}-search"
+      Description: Public donor search (Change 001), with signed page tokens and audited disclosure.
+      Handler: functions/search_handler.handler
+      MemorySize: 512
+      LoggingConfig:
+        LogGroup: !Ref SearchLogGroup
+      Environment:
+        Variables:
+          SECRET_PAGE_TOKEN_KEY: !Ref PageTokenKeySecret
+      Policies:
+        - Statement:
+            - Sid: DonorsBatchRead
+              Effect: Allow
+              Action: dynamodb:BatchGetItem
+              Resource: !GetAtt DonorsTable.Arn
+            - Sid: DonorLocationIndexes
+              Effect: Allow
+              Action: dynamodb:Query
+              Resource:
+                - !Sub "${DonorLocationsTable.Arn}/index/by-area"
+                - !Sub "${DonorLocationsTable.Arn}/index/by-geo3"
+                - !Sub "${DonorLocationsTable.Arn}/index/by-geo4"
+            - Sid: ReferenceSettingsRead
+              Effect: Allow
+              Action: [dynamodb:GetItem, dynamodb:Query]
+              Resource: !GetAtt ReferenceTable.Arn
+            - Sid: AuditAppendOnly
+              Effect: Allow
+              Action: dynamodb:PutItem
+              Resource: !GetAtt AuditTable.Arn
+            - Sid: DataKeyViaDynamoDB
+              Effect: Allow
+              Action: [kms:Decrypt, kms:Encrypt, kms:GenerateDataKey*, kms:DescribeKey]
+              Resource: !GetAtt DataKey.Arn
+              Condition:
+                StringEquals:
+                  kms:ViaService: !Sub "dynamodb.${AWS::Region}.amazonaws.com"
+            - Sid: ReadPageTokenKey
+              Effect: Allow
+              Action: secretsmanager:GetSecretValue
+              Resource: !Ref PageTokenKeySecret
+            - Sid: DecryptSecretsViaSecretsManager
+              Effect: Allow
+              Action: kms:Decrypt
+              Resource: !GetAtt SecretsKey.Arn
+              Condition:
+                StringEquals:
+                  kms:ViaService: !Sub "secretsmanager.${AWS::Region}.amazonaws.com"
+      Events:
+        # Public since Change 001 (no authorizer, no reveal limits).
+        SearchDonors:
+          Type: Api
+          Properties:
+            RestApiId: !Ref KbdcApi
+            Path: /donors/search
+            Method: post
+            RequestModel:
+              Model: SearchRequest
+              Required: true
+              ValidateBody: true
+
+  # ---------------------------------------------------------------------------
+  # Administrator function (task 11.6; design 7.3, 8.5)
+  # Admin and super admin only (checked again in Lambda). Centre routes and
+  # centres-table permissions were added in task 11.5.
+  # ---------------------------------------------------------------------------
+  AdminLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/aws/lambda/kbdc-${EnvName}-admin"
+      RetentionInDays: !Ref LogRetentionDays
+      KmsKeyId: !GetAtt DataKey.Arn
+
+  AdminFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub "kbdc-${EnvName}-admin"
+      Description: Administrator donor, donation, coordinate, centre, reference-data and audit functions.
+      Handler: functions/admin_handler.handler
+      LoggingConfig:
+        LogGroup: !Ref AdminLogGroup
+      Environment:
+        Variables:
+          SECRET_MOBILE_PEPPER: !Ref MobilePepperSecret
+          SECRET_PAGE_TOKEN_KEY: !Ref PageTokenKeySecret
+      Policies:
+        - Statement:
+            # Caller checks (rbac), mobile lookup (guard item), status changes,
+            # permanent donor deletion (Change 003: account and guard item).
+            - Sid: UsersTable
+              Effect: Allow
+              Action: [dynamodb:GetItem, dynamodb:UpdateItem, dynamodb:DeleteItem]
+              Resource: !GetAtt UsersTable.Arn
+            - Sid: DonorsTable
+              Effect: Allow
+              Action: [dynamodb:GetItem, dynamodb:UpdateItem, dynamodb:DeleteItem]
+              Resource: !GetAtt DonorsTable.Arn
+            - Sid: DonorsByDistrict
+              Effect: Allow
+              Action: dynamodb:Query
+              Resource: !Sub "${DonorsTable.Arn}/index/by-district"
+            - Sid: DonorLocationsTable
+              Effect: Allow
+              Action: [dynamodb:Query, dynamodb:PutItem, dynamodb:DeleteItem]
+              Resource: !GetAtt DonorLocationsTable.Arn
+            - Sid: DonationsTable
+              Effect: Allow
+              Action: [dynamodb:Query, dynamodb:PutItem, dynamodb:DeleteItem]
+              Resource: !GetAtt DonationsTable.Arn
+            - Sid: ReferenceTable
+              Effect: Allow
+              Action: [dynamodb:GetItem, dynamodb:Query, dynamodb:PutItem, dynamodb:UpdateItem]
+              Resource: !GetAtt ReferenceTable.Arn
+            # Centre management (task 11.5): create, versioned update, list by status.
+            - Sid: CentresTable
+              Effect: Allow
+              Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:UpdateItem]
+              Resource: !GetAtt CentresTable.Arn
+            - Sid: CentresByStatusArea
+              Effect: Allow
+              Action: dynamodb:Query
+              Resource: !Sub "${CentresTable.Arn}/index/by-status-area"
+            # Append-only audit writes plus the audit view (target, day, actor).
+            - Sid: AuditWriteAndQuery
+              Effect: Allow
+              Action: [dynamodb:PutItem, dynamodb:Query]
+              Resource:
+                - !GetAtt AuditTable.Arn
+                - !Sub "${AuditTable.Arn}/index/by-day"
+                - !Sub "${AuditTable.Arn}/index/by-actor"
+            - Sid: DataKeyViaDynamoDB
+              Effect: Allow
+              Action: [kms:Decrypt, kms:Encrypt, kms:GenerateDataKey*, kms:DescribeKey]
+              Resource: !GetAtt DataKey.Arn
+              Condition:
+                StringEquals:
+                  kms:ViaService: !Sub "dynamodb.${AWS::Region}.amazonaws.com"
+            - Sid: ReadSecrets
+              Effect: Allow
+              Action: secretsmanager:GetSecretValue
+              Resource:
+                - !Ref MobilePepperSecret
+                - !Ref PageTokenKeySecret
+            - Sid: DecryptSecretsViaSecretsManager
+              Effect: Allow
+              Action: kms:Decrypt
+              Resource: !GetAtt SecretsKey.Arn
+              Condition:
+                StringEquals:
+                  kms:ViaService: !Sub "secretsmanager.${AWS::Region}.amazonaws.com"
+      Events:
+        SearchDonors:
+          Type: Api
+          Properties:
+            RestApiId: !Ref KbdcApi
+            Path: /admin/donors
+            Method: get
+            Auth:
+              Authorizer: UserAuthorizer
+            RequestParameters:
+              - method.request.querystring.district_id:
+                  Required: false
+              - method.request.querystring.name_prefix:
+                  Required: false
+              - method.request.querystring.mobile:
+                  Required: false
+              - method.request.querystring.page_token:
+                  Required: false
+        ViewDonor:
+          Type: Api
+          Properties:
+            RestApiId: !Ref KbdcApi
+            Path: /admin/donors/{id}
+            Method: get
+            Auth:
+              Authorizer: UserAuthorizer
+        UpdateDonor:
+          Type: Api
+          Properties:
+            RestApiId: !Ref KbdcApi
+            Path: /admin/donors/{id}
+            Method: put
+            Auth:
+              Authorizer: UserAuthorizer
+            RequestModel:
+              Model: AdminDonorUpdateRequest
+              Required: true
+              ValidateBody: true
+        SetCoordinates:
+          Type: Api
+          Properties:
+            RestApiId: !Ref KbdcApi
+            Path: /admin/donors/{id}/coordinates
+            Method: put
+            Auth:
+              Authorizer: UserAuthorizer
+            RequestModel:
+              Model: AdminCoordinatesRequest
+              Required: true
+              ValidateBody: true
+        # Change 003: permanently delete a donor (Req 17.9).
+        DeleteDonor:
+          Type: Api
+          Properties:
+            RestApiId: !Ref KbdcApi
+            Path: /admin/donors/{id}
+            Method: delete
+            Auth:
+              Authorizer: UserAuthorizer
+            RequestModel:
+              Model: AdminDonorDeleteRequest
+              Required: true
+              ValidateBody: true
+        # Change 001: set a new PIN for a donor who forgot theirs (Req 17.8).
+        ResetDonorPin:
+          Type: Api
+          Properties:
+            RestApiId: !Ref KbdcApi
+            Path: /admin/donors/{id}/pin
+            Method: put
+            Auth:
+              Authorizer: UserAuthorizer
+            RequestModel:
+              Model: AdminPinResetRequest
+              Required: true
+              ValidateBody: true
+        RecordDonation:
+          Type: Api
+          Properties:
+            RestApiId: !Ref KbdcApi
+            Path: /admin/donors/{id}/donations
+            Method: post
+            Auth:
+              Authorizer: UserAuthorizer
+            RequestModel:
+              Model: DonationReportRequest
+              Required: true
+              ValidateBody: true
+        UpdateDonation:
+          Type: Api
+          Properties:
+            RestApiId: !Ref KbdcApi
+            Path: /admin/donors/{id}/donations/{donationId}
+            Method: put
+            Auth:
+              Authorizer: UserAuthorizer
+            RequestModel:
+              Model: AdminDonationUpdateRequest
+              Required: true
+              ValidateBody: true
+        ListReference:
+          Type: Api
+          Properties:
+            RestApiId: !Ref KbdcApi
+            Path: /admin/reference/{type}
+            Method: get
+            Auth:
+              Authorizer: UserAuthorizer
+            RequestParameters:
+              - method.request.querystring.district_id:
+                  Required: false
+              - method.request.querystring.local_body_id:
+                  Required: false
+              - method.request.querystring.pin_code:
+                  Required: false
+        CreateReference:
+          Type: Api
+          Properties:
+            RestApiId: !Ref KbdcApi
+            Path: /admin/reference/{type}
+            Method: post
+            Auth:
+              Authorizer: UserAuthorizer
+            RequestModel:
+              Model: AdminReferenceRequest
+              Required: true
+              ValidateBody: true
+        UpdateReference:
+          Type: Api
+          Properties:
+            RestApiId: !Ref KbdcApi
+            Path: /admin/reference/{type}/{id}
+            Method: put
+            Auth:
+              Authorizer: UserAuthorizer
+            RequestModel:
+              Model: AdminReferenceRequest
+              Required: true
+              ValidateBody: true
+        ListCentresAdmin:
+          Type: Api
+          Properties:
+            RestApiId: !Ref KbdcApi
+            Path: /admin/centres
+            Method: get
+            Auth:
+              Authorizer: UserAuthorizer
+            RequestParameters:
+              - method.request.querystring.status:
+                  Required: false
+              - method.request.querystring.district_id:
+                  Required: false
+              - method.request.querystring.taluk_id:
+                  Required: false
+              - method.request.querystring.local_body_id:
+                  Required: false
+              - method.request.querystring.page_token:
+                  Required: false
+        CreateCentre:
+          Type: Api
+          Properties:
+            RestApiId: !Ref KbdcApi
+            Path: /admin/centres
+            Method: post
+            Auth:
+              Authorizer: UserAuthorizer
+            RequestModel:
+              Model: AdminCentreCreateRequest
+              Required: true
+              ValidateBody: true
+        UpdateCentre:
+          Type: Api
+          Properties:
+            RestApiId: !Ref KbdcApi
+            Path: /admin/centres/{id}
+            Method: put
+            Auth:
+              Authorizer: UserAuthorizer
+            RequestModel:
+              Model: AdminCentreUpdateRequest
+              Required: true
+              ValidateBody: true
+        AuditView:
+          Type: Api
+          Properties:
+            RestApiId: !Ref KbdcApi
+            Path: /admin/audit
+            Method: get
+            Auth:
+              Authorizer: UserAuthorizer
+            RequestParameters:
+              - method.request.querystring.target:
+                  Required: false
+              - method.request.querystring.day:
+                  Required: false
+              - method.request.querystring.actor:
+                  Required: false
+              - method.request.querystring.category:
+                  Required: false
+              - method.request.querystring.limit:
+                  Required: false
+              - method.request.querystring.page_token:
+                  Required: false
+
+  # ---------------------------------------------------------------------------
+  # Super administrator function (task 12.3, Change 001; design 7.3, 8.5, 14.2)
+  # Platform settings only; super_admin role only. Administrator management
+  # was removed by Change 001 (one admin account, set_admin_password.py).
+  # ---------------------------------------------------------------------------
+  SuperAdminLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/aws/lambda/kbdc-${EnvName}-super-admin"
+      RetentionInDays: !Ref LogRetentionDays
+      KmsKeyId: !GetAtt DataKey.Arn
+
+  SuperAdminFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub "kbdc-${EnvName}-super-admin"
+      Description: Super administrator platform settings.
+      Handler: functions/super_admin_handler.handler
+      LoggingConfig:
+        LogGroup: !Ref SuperAdminLogGroup
+      Policies:
+        - Statement:
+            # Caller check only (rbac reads the account).
+            - Sid: UsersTableRead
+              Effect: Allow
+              Action: dynamodb:GetItem
+              Resource: !GetAtt UsersTable.Arn
+            - Sid: SettingsItem
+              Effect: Allow
+              Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:UpdateItem]
+              Resource: !GetAtt ReferenceTable.Arn
+            - Sid: AuditAppendOnly
+              Effect: Allow
+              Action: dynamodb:PutItem
+              Resource: !GetAtt AuditTable.Arn
+            - Sid: DataKeyViaDynamoDB
+              Effect: Allow
+              Action: [kms:Decrypt, kms:Encrypt, kms:GenerateDataKey*, kms:DescribeKey]
+              Resource: !GetAtt DataKey.Arn
+              Condition:
+                StringEquals:
+                  kms:ViaService: !Sub "dynamodb.${AWS::Region}.amazonaws.com"
+      Events:
+        GetSettings:
+          Type: Api
+          Properties:
+            RestApiId: !Ref KbdcApi
+            Path: /admin/settings
+            Method: get
+            Auth:
+              Authorizer: UserAuthorizer
+        UpdateSettings:
+          Type: Api
+          Properties:
+            RestApiId: !Ref KbdcApi
+            Path: /admin/settings
+            Method: put
+            Auth:
+              Authorizer: UserAuthorizer
+            RequestModel:
+              Model: SettingsUpdateRequest
+              Required: true
+              ValidateBody: true
+
+  # ---------------------------------------------------------------------------
+  # Public blood centre directory function (task 10.2; design 5.6, 8.5)
+  # Read-only: verified centres through the by-status-area index, plus
+  # reference data (geography, origin town, settings).
+  # ---------------------------------------------------------------------------
+  CentresLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/aws/lambda/kbdc-${EnvName}-centres"
+      RetentionInDays: !Ref LogRetentionDays
+      KmsKeyId: !GetAtt DataKey.Arn
+
+  CentresFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub "kbdc-${EnvName}-centres"
+      Description: Public directory of verified blood centres.
+      Handler: functions/centre_handler.handler
+      LoggingConfig:
+        LogGroup: !Ref CentresLogGroup
+      Policies:
+        - Statement:
+            - Sid: CentresIndexRead
+              Effect: Allow
+              Action: dynamodb:Query
+              Resource: !Sub "${CentresTable.Arn}/index/by-status-area"
+            - Sid: ReferenceTableRead
+              Effect: Allow
+              Action: [dynamodb:GetItem, dynamodb:Query]
+              Resource: !GetAtt ReferenceTable.Arn
+            - Sid: DataKeyViaDynamoDB
+              Effect: Allow
+              Action: [kms:Decrypt, kms:DescribeKey]
+              Resource: !GetAtt DataKey.Arn
+              Condition:
+                StringEquals:
+                  kms:ViaService: !Sub "dynamodb.${AWS::Region}.amazonaws.com"
+      Events:
+        ListCentres:
+          Type: Api
+          Properties:
+            RestApiId: !Ref KbdcApi
+            Path: /centres
+            Method: get
+            RequestParameters:
+              - method.request.querystring.district_id:
+                  Required: false
+              - method.request.querystring.taluk_id:
+                  Required: false
+              - method.request.querystring.local_body_id:
+                  Required: false
+              - method.request.querystring.radius_km:
+                  Required: false
+              - method.request.querystring.origin_town_id:
+                  Required: false
+
+  # ---------------------------------------------------------------------------
+  # Public reference data function (task 5.2; design 8.5)
+  # ---------------------------------------------------------------------------
+  ReferenceLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/aws/lambda/kbdc-${EnvName}-reference"
+      RetentionInDays: !Ref LogRetentionDays
+      KmsKeyId: !GetAtt DataKey.Arn
+
+  ReferenceFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub "kbdc-${EnvName}-reference"
+      Description: Public reference data (districts, taluks, local bodies, towns, blood groups, questionnaire).
+      Handler: functions/reference_handler.handler
+      LoggingConfig:
+        LogGroup: !Ref ReferenceLogGroup
+      Policies:
+        - Statement:
+            - Sid: ReferenceTableRead
+              Effect: Allow
+              Action: [dynamodb:GetItem, dynamodb:Query]
+              Resource: !GetAtt ReferenceTable.Arn
+            - Sid: DataKeyViaDynamoDB
+              Effect: Allow
+              Action: [kms:Decrypt, kms:DescribeKey]
+              Resource: !GetAtt DataKey.Arn
+              Condition:
+                StringEquals:
+                  kms:ViaService: !Sub "dynamodb.${AWS::Region}.amazonaws.com"
+      Events:
+        Districts:
+          Type: Api
+          Properties:
+            RestApiId: !Ref KbdcApi
+            Path: /reference/districts
+            Method: get
+        Taluks:
+          Type: Api
+          Properties:
+            RestApiId: !Ref KbdcApi
+            Path: /reference/taluks
+            Method: get
+            RequestParameters:
+              - method.request.querystring.district_id:
+                  Required: true
+        LocalBodies:
+          Type: Api
+          Properties:
+            RestApiId: !Ref KbdcApi
+            Path: /reference/local-bodies
+            Method: get
+            RequestParameters:
+              - method.request.querystring.district_id:
+                  Required: true
+              - method.request.querystring.taluk_id:
+                  Required: false
+        Towns:
+          Type: Api
+          Properties:
+            RestApiId: !Ref KbdcApi
+            Path: /reference/towns
+            Method: get
+            RequestParameters:
+              - method.request.querystring.local_body_id:
+                  Required: true
+        BloodGroups:
+          Type: Api
+          Properties:
+            RestApiId: !Ref KbdcApi
+            Path: /reference/blood-groups
+            Method: get
+        Questionnaire:
+          Type: Api
+          Properties:
+            RestApiId: !Ref KbdcApi
+            Path: /reference/questionnaire
+            Method: get
+
+  # ---------------------------------------------------------------------------
+  # AWS WAF (regional, attached to the API stage; design 8.2, DD-07)
+  # ---------------------------------------------------------------------------
+  ApiWebAcl:
+    Type: AWS::WAFv2::WebACL
+    Properties:
+      Name: !Sub "kbdc-${EnvName}-api-acl"
+      Description: Managed protections and per-IP rate limits for the KBDC REST API.
+      Scope: REGIONAL
+      DefaultAction:
+        Allow: {}
+      VisibilityConfig:
+        SampledRequestsEnabled: true
+        CloudWatchMetricsEnabled: true
+        MetricName: !Sub "kbdc-${EnvName}-api-acl"
+      CustomResponseBodies:
+        RateLimited:
+          ContentType: APPLICATION_JSON
+          Content: '{"error":{"code":"RATE_LIMITED","message":"Too many requests. Please wait and try again."}}'
+      Rules:
+        - Name: AwsIpReputationList
+          Priority: 0
+          OverrideAction:
+            None: {}
+          Statement:
+            ManagedRuleGroupStatement:
+              VendorName: AWS
+              Name: AWSManagedRulesAmazonIpReputationList
+          VisibilityConfig:
+            SampledRequestsEnabled: true
+            CloudWatchMetricsEnabled: true
+            MetricName: AwsIpReputationList
+        - Name: AwsCommonRuleSet
+          Priority: 1
+          OverrideAction:
+            None: {}
+          Statement:
+            ManagedRuleGroupStatement:
+              VendorName: AWS
+              Name: AWSManagedRulesCommonRuleSet
+          VisibilityConfig:
+            SampledRequestsEnabled: true
+            CloudWatchMetricsEnabled: true
+            MetricName: AwsCommonRuleSet
+        - Name: AwsKnownBadInputs
+          Priority: 2
+          OverrideAction:
+            None: {}
+          Statement:
+            ManagedRuleGroupStatement:
+              VendorName: AWS
+              Name: AWSManagedRulesKnownBadInputsRuleSet
+          VisibilityConfig:
+            SampledRequestsEnabled: true
+            CloudWatchMetricsEnabled: true
+            MetricName: AwsKnownBadInputs
+        # Change 001 (design 14.7): sign-in and registration paths
+        # (/<stage>/auth/pin, /<stage>/auth/admin, /<stage>/donors). The path
+        # seen by WAF includes the stage, so the match is on the path ending.
+        - Name: AuthPathRateLimit
+          Priority: 3
+          Action:
+            Block:
+              CustomResponse:
+                ResponseCode: 429
+                CustomResponseBodyKey: RateLimited
+          Statement:
+            RateBasedStatement:
+              Limit: !Ref WafAuthRateLimit
+              EvaluationWindowSec: 300
+              AggregateKeyType: IP
+              ScopeDownStatement:
+                OrStatement:
+                  Statements:
+                    - ByteMatchStatement:
+                        FieldToMatch:
+                          UriPath: {}
+                        PositionalConstraint: ENDS_WITH
+                        SearchString: /auth/pin
+                        TextTransformations:
+                          - Priority: 0
+                            Type: LOWERCASE
+                    - ByteMatchStatement:
+                        FieldToMatch:
+                          UriPath: {}
+                        PositionalConstraint: ENDS_WITH
+                        SearchString: /auth/admin
+                        TextTransformations:
+                          - Priority: 0
+                            Type: LOWERCASE
+                    - ByteMatchStatement:
+                        FieldToMatch:
+                          UriPath: {}
+                        PositionalConstraint: ENDS_WITH
+                        SearchString: /donors
+                        TextTransformations:
+                          - Priority: 0
+                            Type: LOWERCASE
+          VisibilityConfig:
+            SampledRequestsEnabled: true
+            CloudWatchMetricsEnabled: true
+            MetricName: AuthPathRateLimit
+        - Name: GlobalRateLimit
+          Priority: 4
+          Action:
+            Block:
+              CustomResponse:
+                ResponseCode: 429
+                CustomResponseBodyKey: RateLimited
+          Statement:
+            RateBasedStatement:
+              Limit: !Ref WafGlobalRateLimit
+              EvaluationWindowSec: 300
+              AggregateKeyType: IP
+          VisibilityConfig:
+            SampledRequestsEnabled: true
+            CloudWatchMetricsEnabled: true
+            MetricName: GlobalRateLimit
+
+  ApiWebAclAssociation:
+    Type: AWS::WAFv2::WebACLAssociation
+    Properties:
+      ResourceArn: !Sub "arn:${AWS::Partition}:apigateway:${AWS::Region}::/restapis/${KbdcApi}/stages/${KbdcApi.Stage}"
+      WebACLArn: !GetAtt ApiWebAcl.Arn
+
+# -----------------------------------------------------------------------------
+# Monitoring (design 8.7; task 17.1). Alarms have no actions: no SNS (OD-18).
+# They are watched in the CloudWatch console in ap-south-1. Thresholds are
+# [Proposed] and can be tuned after the first weeks of real traffic.
+# -----------------------------------------------------------------------------
+
+  UserAuthorizerErrorsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub "kbdc-${EnvName}-user-authorizer-errors"
+      AlarmDescription: More than 5 Lambda errors in 5 minutes for the user-authorizer function. No actions (OD-18).
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref UserAuthorizerFunction
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 5
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+
+  AuthErrorsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub "kbdc-${EnvName}-auth-errors"
+      AlarmDescription: More than 5 Lambda errors in 5 minutes for the auth function. No actions (OD-18).
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref AuthFunction
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 5
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+
+  DonorErrorsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub "kbdc-${EnvName}-donor-errors"
+      AlarmDescription: More than 5 Lambda errors in 5 minutes for the donor function. No actions (OD-18).
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref DonorFunction
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 5
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+
+  SearchErrorsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub "kbdc-${EnvName}-search-errors"
+      AlarmDescription: More than 5 Lambda errors in 5 minutes for the search function. No actions (OD-18).
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref SearchFunction
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 5
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+
+  AdminErrorsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub "kbdc-${EnvName}-admin-errors"
+      AlarmDescription: More than 5 Lambda errors in 5 minutes for the admin function. No actions (OD-18).
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref AdminFunction
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 5
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+
+  SuperAdminErrorsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub "kbdc-${EnvName}-super-admin-errors"
+      AlarmDescription: More than 5 Lambda errors in 5 minutes for the super-admin function. No actions (OD-18).
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref SuperAdminFunction
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 5
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+
+  CentresErrorsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub "kbdc-${EnvName}-centres-errors"
+      AlarmDescription: More than 5 Lambda errors in 5 minutes for the centres function. No actions (OD-18).
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref CentresFunction
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 5
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+
+  ReferenceErrorsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub "kbdc-${EnvName}-reference-errors"
+      AlarmDescription: More than 5 Lambda errors in 5 minutes for the reference function. No actions (OD-18).
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref ReferenceFunction
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 5
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+
+  Api5xxRateAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub "kbdc-${EnvName}-api-5xx-rate"
+      AlarmDescription: API Gateway 5XX responses above 1% of requests over 10 minutes. No actions (OD-18).
+      Namespace: AWS/ApiGateway
+      MetricName: 5XXError
+      Dimensions:
+        - Name: ApiName
+          Value: !Sub "kbdc-${EnvName}-api"
+        - Name: Stage
+          Value: !Ref EnvName
+      # The Average of 5XXError is the share of requests that returned 5XX.
+      Statistic: Average
+      Period: 600
+      EvaluationPeriods: 1
+      Threshold: 0.01
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+
+  # Change 001 (design 14.7): sign-in guessing. emit_metric publishes every
+  # metric with the Environment dimension alone, so one alarm covers each.
+  PinLoginFailuresAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub "kbdc-${EnvName}-pin-login-failures"
+      AlarmDescription: More than 50 wrong donor PINs in 5 minutes (EMF metric KBDC/PinLoginFailed) [Proposed threshold]. No actions (OD-18).
+      Namespace: KBDC
+      MetricName: PinLoginFailed
+      Dimensions:
+        - Name: Environment
+          Value: !Ref EnvName
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 50
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+
+  AdminLoginFailuresAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub "kbdc-${EnvName}-admin-login-failures"
+      AlarmDescription: More than 5 wrong administrator passwords in 5 minutes (EMF metric KBDC/AdminLoginFailed). No actions (OD-18).
+      Namespace: KBDC
+      MetricName: AdminLoginFailed
+      Dimensions:
+        - Name: Environment
+          Value: !Ref EnvName
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 5
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+
+  WafBlockedRequestsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub "kbdc-${EnvName}-waf-blocked-spike"
+      AlarmDescription: More than 300 requests blocked by the API web ACL in 5 minutes [Proposed threshold]. No actions (OD-18).
+      Namespace: AWS/WAFV2
+      MetricName: BlockedRequests
+      Dimensions:
+        - Name: WebACL
+          Value: !Sub "kbdc-${EnvName}-api-acl"
+        - Name: Region
+          Value: !Ref AWS::Region
+        - Name: Rule
+          Value: ALL
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 300
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+
+  UsersTableThrottleAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub "kbdc-${EnvName}-users-table-throttles"
+      AlarmDescription: Any read or write throttling on the users table in 5 minutes. No actions (OD-18).
+      Metrics:
+        - Id: reads
+          ReturnData: false
+          MetricStat:
+            Metric:
+              Namespace: AWS/DynamoDB
+              MetricName: ReadThrottleEvents
+              Dimensions:
+                - Name: TableName
+                  Value: !Ref UsersTable
+            Period: 300
+            Stat: Sum
+        - Id: writes
+          ReturnData: false
+          MetricStat:
+            Metric:
+              Namespace: AWS/DynamoDB
+              MetricName: WriteThrottleEvents
+              Dimensions:
+                - Name: TableName
+                  Value: !Ref UsersTable
+            Period: 300
+            Stat: Sum
+        - Id: throttles
+          Label: Read and write throttle events
+          Expression: "reads + writes"
+          ReturnData: true
+      EvaluationPeriods: 1
+      Threshold: 0
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+
+  DonorsTableThrottleAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub "kbdc-${EnvName}-donors-table-throttles"
+      AlarmDescription: Any read or write throttling on the donors table in 5 minutes. No actions (OD-18).
+      Metrics:
+        - Id: reads
+          ReturnData: false
+          MetricStat:
+            Metric:
+              Namespace: AWS/DynamoDB
+              MetricName: ReadThrottleEvents
+              Dimensions:
+                - Name: TableName
+                  Value: !Ref DonorsTable
+            Period: 300
+            Stat: Sum
+        - Id: writes
+          ReturnData: false
+          MetricStat:
+            Metric:
+              Namespace: AWS/DynamoDB
+              MetricName: WriteThrottleEvents
+              Dimensions:
+                - Name: TableName
+                  Value: !Ref DonorsTable
+            Period: 300
+            Stat: Sum
+        - Id: throttles
+          Label: Read and write throttle events
+          Expression: "reads + writes"
+          ReturnData: true
+      EvaluationPeriods: 1
+      Threshold: 0
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+
+  DonorLocationsTableThrottleAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub "kbdc-${EnvName}-donor-locations-table-throttles"
+      AlarmDescription: Any read or write throttling on the donor-locations table in 5 minutes. No actions (OD-18).
+      Metrics:
+        - Id: reads
+          ReturnData: false
+          MetricStat:
+            Metric:
+              Namespace: AWS/DynamoDB
+              MetricName: ReadThrottleEvents
+              Dimensions:
+                - Name: TableName
+                  Value: !Ref DonorLocationsTable
+            Period: 300
+            Stat: Sum
+        - Id: writes
+          ReturnData: false
+          MetricStat:
+            Metric:
+              Namespace: AWS/DynamoDB
+              MetricName: WriteThrottleEvents
+              Dimensions:
+                - Name: TableName
+                  Value: !Ref DonorLocationsTable
+            Period: 300
+            Stat: Sum
+        - Id: throttles
+          Label: Read and write throttle events
+          Expression: "reads + writes"
+          ReturnData: true
+      EvaluationPeriods: 1
+      Threshold: 0
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+
+  DonationsTableThrottleAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub "kbdc-${EnvName}-donations-table-throttles"
+      AlarmDescription: Any read or write throttling on the donations table in 5 minutes. No actions (OD-18).
+      Metrics:
+        - Id: reads
+          ReturnData: false
+          MetricStat:
+            Metric:
+              Namespace: AWS/DynamoDB
+              MetricName: ReadThrottleEvents
+              Dimensions:
+                - Name: TableName
+                  Value: !Ref DonationsTable
+            Period: 300
+            Stat: Sum
+        - Id: writes
+          ReturnData: false
+          MetricStat:
+            Metric:
+              Namespace: AWS/DynamoDB
+              MetricName: WriteThrottleEvents
+              Dimensions:
+                - Name: TableName
+                  Value: !Ref DonationsTable
+            Period: 300
+            Stat: Sum
+        - Id: throttles
+          Label: Read and write throttle events
+          Expression: "reads + writes"
+          ReturnData: true
+      EvaluationPeriods: 1
+      Threshold: 0
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+
+  SecurityTableThrottleAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub "kbdc-${EnvName}-security-table-throttles"
+      AlarmDescription: Any read or write throttling on the security table in 5 minutes. No actions (OD-18).
+      Metrics:
+        - Id: reads
+          ReturnData: false
+          MetricStat:
+            Metric:
+              Namespace: AWS/DynamoDB
+              MetricName: ReadThrottleEvents
+              Dimensions:
+                - Name: TableName
+                  Value: !Ref SecurityTable
+            Period: 300
+            Stat: Sum
+        - Id: writes
+          ReturnData: false
+          MetricStat:
+            Metric:
+              Namespace: AWS/DynamoDB
+              MetricName: WriteThrottleEvents
+              Dimensions:
+                - Name: TableName
+                  Value: !Ref SecurityTable
+            Period: 300
+            Stat: Sum
+        - Id: throttles
+          Label: Read and write throttle events
+          Expression: "reads + writes"
+          ReturnData: true
+      EvaluationPeriods: 1
+      Threshold: 0
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+
+  CentresTableThrottleAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub "kbdc-${EnvName}-centres-table-throttles"
+      AlarmDescription: Any read or write throttling on the centres table in 5 minutes. No actions (OD-18).
+      Metrics:
+        - Id: reads
+          ReturnData: false
+          MetricStat:
+            Metric:
+              Namespace: AWS/DynamoDB
+              MetricName: ReadThrottleEvents
+              Dimensions:
+                - Name: TableName
+                  Value: !Ref CentresTable
+            Period: 300
+            Stat: Sum
+        - Id: writes
+          ReturnData: false
+          MetricStat:
+            Metric:
+              Namespace: AWS/DynamoDB
+              MetricName: WriteThrottleEvents
+              Dimensions:
+                - Name: TableName
+                  Value: !Ref CentresTable
+            Period: 300
+            Stat: Sum
+        - Id: throttles
+          Label: Read and write throttle events
+          Expression: "reads + writes"
+          ReturnData: true
+      EvaluationPeriods: 1
+      Threshold: 0
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+
+  ReferenceTableThrottleAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub "kbdc-${EnvName}-reference-table-throttles"
+      AlarmDescription: Any read or write throttling on the reference table in 5 minutes. No actions (OD-18).
+      Metrics:
+        - Id: reads
+          ReturnData: false
+          MetricStat:
+            Metric:
+              Namespace: AWS/DynamoDB
+              MetricName: ReadThrottleEvents
+              Dimensions:
+                - Name: TableName
+                  Value: !Ref ReferenceTable
+            Period: 300
+            Stat: Sum
+        - Id: writes
+          ReturnData: false
+          MetricStat:
+            Metric:
+              Namespace: AWS/DynamoDB
+              MetricName: WriteThrottleEvents
+              Dimensions:
+                - Name: TableName
+                  Value: !Ref ReferenceTable
+            Period: 300
+            Stat: Sum
+        - Id: throttles
+          Label: Read and write throttle events
+          Expression: "reads + writes"
+          ReturnData: true
+      EvaluationPeriods: 1
+      Threshold: 0
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+
+  AuditTableThrottleAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub "kbdc-${EnvName}-audit-table-throttles"
+      AlarmDescription: Any read or write throttling on the audit table in 5 minutes. No actions (OD-18).
+      Metrics:
+        - Id: reads
+          ReturnData: false
+          MetricStat:
+            Metric:
+              Namespace: AWS/DynamoDB
+              MetricName: ReadThrottleEvents
+              Dimensions:
+                - Name: TableName
+                  Value: !Ref AuditTable
+            Period: 300
+            Stat: Sum
+        - Id: writes
+          ReturnData: false
+          MetricStat:
+            Metric:
+              Namespace: AWS/DynamoDB
+              MetricName: WriteThrottleEvents
+              Dimensions:
+                - Name: TableName
+                  Value: !Ref AuditTable
+            Period: 300
+            Stat: Sum
+        - Id: throttles
+          Label: Read and write throttle events
+          Expression: "reads + writes"
+          ReturnData: true
+      EvaluationPeriods: 1
+      Threshold: 0
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+
+# -----------------------------------------------------------------------------
+# Outputs
+# -----------------------------------------------------------------------------
+Outputs:
+  DataKeyArn:
+    Description: KMS key for DynamoDB tables and CloudWatch log groups.
+    Value: !GetAtt DataKey.Arn
+  SecretsKeyArn:
+    Description: KMS key for Secrets Manager secrets.
+    Value: !GetAtt SecretsKey.Arn
+  WebKeyArn:
+    Description: KMS key for the S3 frontend bucket.
+    Value: !GetAtt WebKey.Arn
+  WebBucketName:
+    Description: Private S3 bucket holding the static frontend.
+    Value: !Ref WebBucket
+  WebDistributionId:
+    Description: CloudFront distribution ID (used for cache invalidation).
+    Value: !Ref WebDistribution
+  WebsiteUrl:
+    Description: HTTPS URL of the website (default CloudFront domain). Use as AllowedOrigin.
+    Value: !Sub "https://${WebDistribution.DomainName}"
+  ApiBaseUrl:
+    Description: Base URL of the REST API stage.
+    Value: !Sub "https://${KbdcApi}.execute-api.${AWS::Region}.amazonaws.com/${KbdcApi.Stage}"

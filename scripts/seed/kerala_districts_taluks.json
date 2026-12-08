@@ -1,0 +1,4663 @@
+{
+ "_notice": "Kerala districts and taluks with LGD codes, and PIN-code-to-district mappings, derived from kerala_villages.csv (1,666 revenue villages; provided by the project owner, Change 002). No local bodies: they come from a separate list (Change 002 part B). IDs tvm, ekm, kkd and taluks tvm-tvm, tvm-nta, ekm-kny, ekm-koc, ekm-alv, kkd-kkd match the earlier dev sample.",
+ "districts": [
+  {
+   "id": "tvm",
+   "name_en": "Thiruvananthapuram",
+   "sort": 1,
+   "lgd_code": "565"
+  },
+  {
+   "id": "klm",
+   "name_en": "Kollam",
+   "sort": 2,
+   "lgd_code": "559"
+  },
+  {
+   "id": "pta",
+   "name_en": "Pathanamthitta",
+   "sort": 3,
+   "lgd_code": "564"
+  },
+  {
+   "id": "alp",
+   "name_en": "Alappuzha",
+   "sort": 4,
+   "lgd_code": "554"
+  },
+  {
+   "id": "ktm",
+   "name_en": "Kottayam",
+   "sort": 5,
+   "lgd_code": "560"
+  },
+  {
+   "id": "idk",
+   "name_en": "Idukki",
+   "sort": 6,
+   "lgd_code": "556"
+  },
+  {
+   "id": "ekm",
+   "name_en": "Ernakulam",
+   "sort": 7,
+   "lgd_code": "555"
+  },
+  {
+   "id": "tsr",
+   "name_en": "Thrissur",
+   "sort": 8,
+   "lgd_code": "566"
+  },
+  {
+   "id": "pkd",
+   "name_en": "Palakkad",
+   "sort": 9,
+   "lgd_code": "563"
+  },
+  {
+   "id": "mlp",
+   "name_en": "Malappuram",
+   "sort": 10,
+   "lgd_code": "562"
+  },
+  {
+   "id": "kkd",
+   "name_en": "Kozhikode",
+   "sort": 11,
+   "lgd_code": "561"
+  },
+  {
+   "id": "wyd",
+   "name_en": "Wayanad",
+   "sort": 12,
+   "lgd_code": "567"
+  },
+  {
+   "id": "knr",
+   "name_en": "Kannur",
+   "sort": 13,
+   "lgd_code": "557"
+  },
+  {
+   "id": "ksd",
+   "name_en": "Kasaragod",
+   "sort": 14,
+   "lgd_code": "558"
+  }
+ ],
+ "taluks": [
+  {
+   "district_id": "tvm",
+   "id": "tvm-chirayinkeezhu",
+   "name_en": "Chirayinkeezhu",
+   "lgd_code": "5689"
+  },
+  {
+   "district_id": "tvm",
+   "id": "tvm-kattakkada",
+   "name_en": "Kattakkada",
+   "lgd_code": "5945"
+  },
+  {
+   "district_id": "tvm",
+   "id": "tvm-nedumangad",
+   "name_en": "Nedumangad",
+   "lgd_code": "5690"
+  },
+  {
+   "district_id": "tvm",
+   "id": "tvm-nta",
+   "name_en": "Neyyattinkara",
+   "lgd_code": "5692"
+  },
+  {
+   "district_id": "tvm",
+   "id": "tvm-tvm",
+   "name_en": "Thiruvananthapuram",
+   "lgd_code": "5691"
+  },
+  {
+   "district_id": "tvm",
+   "id": "tvm-varkala",
+   "name_en": "Varkala",
+   "lgd_code": "5946"
+  },
+  {
+   "district_id": "klm",
+   "id": "klm-karunagappally",
+   "name_en": "Karunagappally",
+   "lgd_code": "5684"
+  },
+  {
+   "district_id": "klm",
+   "id": "klm-kollam",
+   "name_en": "Kollam",
+   "lgd_code": "5688"
+  },
+  {
+   "district_id": "klm",
+   "id": "klm-kottarakkara",
+   "name_en": "Kottarakkara",
+   "lgd_code": "5687"
+  },
+  {
+   "district_id": "klm",
+   "id": "klm-kunnathur",
+   "name_en": "Kunnathur",
+   "lgd_code": "5685"
+  },
+  {
+   "district_id": "klm",
+   "id": "klm-pathanapuram",
+   "name_en": "Pathanapuram",
+   "lgd_code": "5686"
+  },
+  {
+   "district_id": "klm",
+   "id": "klm-punalur",
+   "name_en": "Punalur",
+   "lgd_code": "5947"
+  },
+  {
+   "district_id": "pta",
+   "id": "pta-adoor",
+   "name_en": "Adoor",
+   "lgd_code": "5683"
+  },
+  {
+   "district_id": "pta",
+   "id": "pta-konni",
+   "name_en": "Konni",
+   "lgd_code": "5943"
+  },
+  {
+   "district_id": "pta",
+   "id": "pta-kozhenchery",
+   "name_en": "Kozhenchery",
+   "lgd_code": "5682"
+  },
+  {
+   "district_id": "pta",
+   "id": "pta-mallappally",
+   "name_en": "Mallappally",
+   "lgd_code": "5680"
+  },
+  {
+   "district_id": "pta",
+   "id": "pta-ranni",
+   "name_en": "Ranni",
+   "lgd_code": "5681"
+  },
+  {
+   "district_id": "pta",
+   "id": "pta-thiruvalla",
+   "name_en": "Thiruvalla",
+   "lgd_code": "5679"
+  },
+  {
+   "district_id": "alp",
+   "id": "alp-ambalappuzha",
+   "name_en": "Ambalappuzha",
+   "lgd_code": "5674"
+  },
+  {
+   "district_id": "alp",
+   "id": "alp-chengannur",
+   "name_en": "Chengannur",
+   "lgd_code": "5677"
+  },
+  {
+   "district_id": "alp",
+   "id": "alp-cherthala",
+   "name_en": "Cherthala",
+   "lgd_code": "5673"
+  },
+  {
+   "district_id": "alp",
+   "id": "alp-karthikappally",
+   "name_en": "Karthikappally",
+   "lgd_code": "5676"
+  },
+  {
+   "district_id": "alp",
+   "id": "alp-kuttanad",
+   "name_en": "Kuttanad",
+   "lgd_code": "5675"
+  },
+  {
+   "district_id": "alp",
+   "id": "alp-mavelikkara",
+   "name_en": "Mavelikkara",
+   "lgd_code": "5678"
+  },
+  {
+   "district_id": "ktm",
+   "id": "ktm-changanassery",
+   "name_en": "Changanassery",
+   "lgd_code": "5671"
+  },
+  {
+   "district_id": "ktm",
+   "id": "ktm-kanjirappally",
+   "name_en": "Kanjirappally",
+   "lgd_code": "5672"
+  },
+  {
+   "district_id": "ktm",
+   "id": "ktm-kottayam",
+   "name_en": "Kottayam",
+   "lgd_code": "5670"
+  },
+  {
+   "district_id": "ktm",
+   "id": "ktm-meenachil",
+   "name_en": "Meenachil",
+   "lgd_code": "5668"
+  },
+  {
+   "district_id": "ktm",
+   "id": "ktm-vaikom",
+   "name_en": "Vaikom",
+   "lgd_code": "5669"
+  },
+  {
+   "district_id": "idk",
+   "id": "idk-devikulam",
+   "name_en": "Devikulam",
+   "lgd_code": "5664"
+  },
+  {
+   "district_id": "idk",
+   "id": "idk-idukki",
+   "name_en": "Idukki",
+   "lgd_code": "5942"
+  },
+  {
+   "district_id": "idk",
+   "id": "idk-peerumade",
+   "name_en": "Peerumade",
+   "lgd_code": "5667"
+  },
+  {
+   "district_id": "idk",
+   "id": "idk-thodupuzha",
+   "name_en": "Thodupuzha",
+   "lgd_code": "5666"
+  },
+  {
+   "district_id": "idk",
+   "id": "idk-udumbanchola",
+   "name_en": "Udumbanchola",
+   "lgd_code": "5665"
+  },
+  {
+   "district_id": "ekm",
+   "id": "ekm-alv",
+   "name_en": "Aluva",
+   "lgd_code": "5658"
+  },
+  {
+   "district_id": "ekm",
+   "id": "ekm-kny",
+   "name_en": "Kanayannur",
+   "lgd_code": "5661"
+  },
+  {
+   "district_id": "ekm",
+   "id": "ekm-koc",
+   "name_en": "Kochi",
+   "lgd_code": "5660"
+  },
+  {
+   "district_id": "ekm",
+   "id": "ekm-kothamangalam",
+   "name_en": "Kothamangalam",
+   "lgd_code": "5663"
+  },
+  {
+   "district_id": "ekm",
+   "id": "ekm-kunnathunad",
+   "name_en": "Kunnathunad",
+   "lgd_code": "5657"
+  },
+  {
+   "district_id": "ekm",
+   "id": "ekm-muvattupuzha",
+   "name_en": "Muvattupuzha",
+   "lgd_code": "5662"
+  },
+  {
+   "district_id": "ekm",
+   "id": "ekm-paravur",
+   "name_en": "Paravur",
+   "lgd_code": "5659"
+  },
+  {
+   "district_id": "tsr",
+   "id": "tsr-chalakkudy",
+   "name_en": "Chalakkudy",
+   "lgd_code": "5939"
+  },
+  {
+   "district_id": "tsr",
+   "id": "tsr-chavakkad",
+   "name_en": "Chavakkad",
+   "lgd_code": "5653"
+  },
+  {
+   "district_id": "tsr",
+   "id": "tsr-kodungallur",
+   "name_en": "Kodungallur",
+   "lgd_code": "5655"
+  },
+  {
+   "district_id": "tsr",
+   "id": "tsr-kunnamkulam",
+   "name_en": "Kunnamkulam",
+   "lgd_code": "6598"
+  },
+  {
+   "district_id": "tsr",
+   "id": "tsr-mukundapuram",
+   "name_en": "Mukundapuram",
+   "lgd_code": "5656"
+  },
+  {
+   "district_id": "tsr",
+   "id": "tsr-talappilly",
+   "name_en": "Talappilly",
+   "lgd_code": "5652"
+  },
+  {
+   "district_id": "tsr",
+   "id": "tsr-thrissur",
+   "name_en": "Thrissur",
+   "lgd_code": "5654"
+  },
+  {
+   "district_id": "pkd",
+   "id": "pkd-alathur",
+   "name_en": "Alathur",
+   "lgd_code": "5651"
+  },
+  {
+   "district_id": "pkd",
+   "id": "pkd-attappady",
+   "name_en": "Attappady",
+   "lgd_code": "7176",
+   "lgd_name": "Tribal Taluk Office Attappadi"
+  },
+  {
+   "district_id": "pkd",
+   "id": "pkd-chittur",
+   "name_en": "Chittur",
+   "lgd_code": "5650"
+  },
+  {
+   "district_id": "pkd",
+   "id": "pkd-mannarkad",
+   "name_en": "Mannarkad",
+   "lgd_code": "5648"
+  },
+  {
+   "district_id": "pkd",
+   "id": "pkd-ottappalam",
+   "name_en": "Ottappalam",
+   "lgd_code": "5647"
+  },
+  {
+   "district_id": "pkd",
+   "id": "pkd-palakkad",
+   "name_en": "Palakkad",
+   "lgd_code": "5649"
+  },
+  {
+   "district_id": "pkd",
+   "id": "pkd-pattambi",
+   "name_en": "Pattambi",
+   "lgd_code": "5940"
+  },
+  {
+   "district_id": "mlp",
+   "id": "mlp-ernad",
+   "name_en": "Ernad",
+   "lgd_code": "5641"
+  },
+  {
+   "district_id": "mlp",
+   "id": "mlp-kondotty",
+   "name_en": "Kondotty",
+   "lgd_code": "5941"
+  },
+  {
+   "district_id": "mlp",
+   "id": "mlp-nilambur",
+   "name_en": "Nilambur",
+   "lgd_code": "5642"
+  },
+  {
+   "district_id": "mlp",
+   "id": "mlp-perinthalmanna",
+   "name_en": "Perinthalmanna",
+   "lgd_code": "5643"
+  },
+  {
+   "district_id": "mlp",
+   "id": "mlp-ponnani",
+   "name_en": "Ponnani",
+   "lgd_code": "5646"
+  },
+  {
+   "district_id": "mlp",
+   "id": "mlp-tirur",
+   "name_en": "Tirur",
+   "lgd_code": "5644"
+  },
+  {
+   "district_id": "mlp",
+   "id": "mlp-tirurangadi",
+   "name_en": "Tirurangadi",
+   "lgd_code": "5645"
+  },
+  {
+   "district_id": "kkd",
+   "id": "kkd-koyilandi",
+   "name_en": "Koyilandi",
+   "lgd_code": "5639"
+  },
+  {
+   "district_id": "kkd",
+   "id": "kkd-kkd",
+   "name_en": "Kozhikode",
+   "lgd_code": "5640"
+  },
+  {
+   "district_id": "kkd",
+   "id": "kkd-thamarassery",
+   "name_en": "Thamarassery",
+   "lgd_code": "5938"
+  },
+  {
+   "district_id": "kkd",
+   "id": "kkd-vatakara",
+   "name_en": "Vatakara",
+   "lgd_code": "5638"
+  },
+  {
+   "district_id": "wyd",
+   "id": "wyd-mananthavady",
+   "name_en": "Mananthavady",
+   "lgd_code": "5635"
+  },
+  {
+   "district_id": "wyd",
+   "id": "wyd-sulthan-bathery",
+   "name_en": "Sulthan Bathery",
+   "lgd_code": "5636",
+   "lgd_name": "Sulthanbathery"
+  },
+  {
+   "district_id": "wyd",
+   "id": "wyd-vythiri",
+   "name_en": "Vythiri",
+   "lgd_code": "5637"
+  },
+  {
+   "district_id": "knr",
+   "id": "knr-iritty",
+   "name_en": "Iritty",
+   "lgd_code": "5937"
+  },
+  {
+   "district_id": "knr",
+   "id": "knr-kannur",
+   "name_en": "Kannur",
+   "lgd_code": "5633"
+  },
+  {
+   "district_id": "knr",
+   "id": "knr-payyannur",
+   "name_en": "Payyannur",
+   "lgd_code": "6599"
+  },
+  {
+   "district_id": "knr",
+   "id": "knr-taliparamba",
+   "name_en": "Taliparamba",
+   "lgd_code": "5632"
+  },
+  {
+   "district_id": "knr",
+   "id": "knr-thalassery",
+   "name_en": "Thalassery",
+   "lgd_code": "5634"
+  },
+  {
+   "district_id": "ksd",
+   "id": "ksd-hosdurg",
+   "name_en": "Hosdurg",
+   "lgd_code": "5631"
+  },
+  {
+   "district_id": "ksd",
+   "id": "ksd-kasaragod",
+   "name_en": "Kasaragod",
+   "lgd_code": "5630"
+  },
+  {
+   "district_id": "ksd",
+   "id": "ksd-manjeswaram",
+   "name_en": "Manjeswaram",
+   "lgd_code": "5932"
+  },
+  {
+   "district_id": "ksd",
+   "id": "ksd-vellarikkundu",
+   "name_en": "Vellarikkundu",
+   "lgd_code": "5933"
+  }
+ ],
+ "pin_mappings": [
+  {
+   "pin_code": "670001",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "670002",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "670003",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "670004",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "670005",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "670006",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "670008",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "670009",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "670010",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "670104",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "670105",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "670106",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "670107",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "670141",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "670142",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "670143",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "670301",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "670303",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "670304",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "670305",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "670306",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "670307",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "670309",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "670331",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "670353",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "670502",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "670511",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "670511",
+   "district_id": "ksd"
+  },
+  {
+   "pin_code": "670521",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "670561",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "670563",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "670571",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "670581",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "670582",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "670591",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "670592",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "670593",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "670594",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "670595",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "670601",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "670602",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "670604",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "670611",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "670612",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "670613",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "670621",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "670622",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "670631",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "670633",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "670642",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "670643",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "670644",
+   "district_id": "wyd"
+  },
+  {
+   "pin_code": "670645",
+   "district_id": "wyd"
+  },
+  {
+   "pin_code": "670646",
+   "district_id": "wyd"
+  },
+  {
+   "pin_code": "670650",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "670651",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "670662",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "670671",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "670672",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "670673",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "670674",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "670676",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "670692",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "670693",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "670694",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "670701",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "670702",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "670703",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "670705",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "670706",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "670721",
+   "district_id": "wyd"
+  },
+  {
+   "pin_code": "670731",
+   "district_id": "wyd"
+  },
+  {
+   "pin_code": "670741",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "671121",
+   "district_id": "ksd"
+  },
+  {
+   "pin_code": "671122",
+   "district_id": "ksd"
+  },
+  {
+   "pin_code": "671123",
+   "district_id": "ksd"
+  },
+  {
+   "pin_code": "671124",
+   "district_id": "ksd"
+  },
+  {
+   "pin_code": "671310",
+   "district_id": "ksd"
+  },
+  {
+   "pin_code": "671312",
+   "district_id": "ksd"
+  },
+  {
+   "pin_code": "671313",
+   "district_id": "ksd"
+  },
+  {
+   "pin_code": "671314",
+   "district_id": "ksd"
+  },
+  {
+   "pin_code": "671315",
+   "district_id": "ksd"
+  },
+  {
+   "pin_code": "671316",
+   "district_id": "ksd"
+  },
+  {
+   "pin_code": "671317",
+   "district_id": "ksd"
+  },
+  {
+   "pin_code": "671318",
+   "district_id": "ksd"
+  },
+  {
+   "pin_code": "671319",
+   "district_id": "ksd"
+  },
+  {
+   "pin_code": "671320",
+   "district_id": "ksd"
+  },
+  {
+   "pin_code": "671321",
+   "district_id": "ksd"
+  },
+  {
+   "pin_code": "671322",
+   "district_id": "ksd"
+  },
+  {
+   "pin_code": "671323",
+   "district_id": "ksd"
+  },
+  {
+   "pin_code": "671324",
+   "district_id": "ksd"
+  },
+  {
+   "pin_code": "671326",
+   "district_id": "ksd"
+  },
+  {
+   "pin_code": "671348",
+   "district_id": "ksd"
+  },
+  {
+   "pin_code": "671351",
+   "district_id": "ksd"
+  },
+  {
+   "pin_code": "671531",
+   "district_id": "ksd"
+  },
+  {
+   "pin_code": "671532",
+   "district_id": "ksd"
+  },
+  {
+   "pin_code": "671533",
+   "district_id": "ksd"
+  },
+  {
+   "pin_code": "671534",
+   "district_id": "ksd"
+  },
+  {
+   "pin_code": "671541",
+   "district_id": "ksd"
+  },
+  {
+   "pin_code": "671542",
+   "district_id": "ksd"
+  },
+  {
+   "pin_code": "671543",
+   "district_id": "ksd"
+  },
+  {
+   "pin_code": "671551",
+   "district_id": "ksd"
+  },
+  {
+   "pin_code": "671552",
+   "district_id": "ksd"
+  },
+  {
+   "pin_code": "673001",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673003",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673004",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673005",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673007",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673008",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673010",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673015",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673016",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673017",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673019",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673021",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673101",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673102",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673104",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673121",
+   "district_id": "wyd"
+  },
+  {
+   "pin_code": "673122",
+   "district_id": "wyd"
+  },
+  {
+   "pin_code": "673123",
+   "district_id": "wyd"
+  },
+  {
+   "pin_code": "673301",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673303",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673304",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673305",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673306",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673307",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673309",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673311",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "673313",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "673314",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "673315",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673316",
+   "district_id": "knr"
+  },
+  {
+   "pin_code": "673317",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673323",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673328",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673501",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673502",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673503",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673504",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673505",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673506",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673507",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673508",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673509",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673513",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673517",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673521",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673522",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673523",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673524",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673525",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673526",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673527",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673528",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673529",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673541",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673542",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673571",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673572",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673573",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673574",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673575",
+   "district_id": "wyd"
+  },
+  {
+   "pin_code": "673576",
+   "district_id": "wyd"
+  },
+  {
+   "pin_code": "673577",
+   "district_id": "wyd"
+  },
+  {
+   "pin_code": "673579",
+   "district_id": "wyd"
+  },
+  {
+   "pin_code": "673580",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673581",
+   "district_id": "wyd"
+  },
+  {
+   "pin_code": "673582",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673585",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673586",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673591",
+   "district_id": "wyd"
+  },
+  {
+   "pin_code": "673592",
+   "district_id": "wyd"
+  },
+  {
+   "pin_code": "673593",
+   "district_id": "wyd"
+  },
+  {
+   "pin_code": "673595",
+   "district_id": "wyd"
+  },
+  {
+   "pin_code": "673596",
+   "district_id": "wyd"
+  },
+  {
+   "pin_code": "673601",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673602",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673603",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673604",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673611",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673612",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673613",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673614",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673616",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673620",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673631",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673633",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673633",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "673634",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "673635",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "673637",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "673638",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "673639",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "673640",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "673641",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "673642",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "673655",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "673661",
+   "district_id": "kkd"
+  },
+  {
+   "pin_code": "676101",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "676102",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "676104",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "676106",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "676108",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "676109",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "676121",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "676122",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "676123",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "676301",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "676302",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "676303",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "676304",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "676305",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "676306",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "676307",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "676312",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "676317",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "676320",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "676501",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "676503",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "676504",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "676505",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "676506",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "676507",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "676508",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "676509",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "676517",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "676519",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "676521",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "676523",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "676525",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "676528",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "676541",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "676542",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "676551",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "676552",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "676553",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "676561",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "678001",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678004",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678006",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678007",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678008",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678101",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678102",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678103",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678501",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678502",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678503",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678504",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678505",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678506",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678507",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678508",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678510",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678532",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678533",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678534",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678541",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678542",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678543",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678544",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678545",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678546",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678551",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678552",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678553",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678555",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678556",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678557",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678571",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678572",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678573",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678574",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678581",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678582",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678583",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678592",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678593",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678594",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678595",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678597",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678598",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678601",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678611",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678612",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678613",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678621",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678622",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678623",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678624",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678631",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678633",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678641",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678642",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678651",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678671",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678682",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678683",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678684",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678686",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678687",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678701",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678702",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678703",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678705",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678706",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678721",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678722",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "678731",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "679101",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "679104",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "679105",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "679106",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "679121",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "679301",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "679303",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "679304",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "679307",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "679309",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "679313",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "679321",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "679322",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "679323",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "679324",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "679325",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "679326",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "679327",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "679328",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "679329",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "679330",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "679331",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "679332",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "679333",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "679334",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "679335",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "679336",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "679337",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "679338",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "679339",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "679340",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "679341",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "679357",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "679501",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "679502",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "679503",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "679504",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "679505",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "679512",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "679513",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "679515",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "679522",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "679523",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "679531",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "679532",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "679533",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "679534",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "679536",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "679551",
+   "district_id": "pkd"
+  },
+  {
+   "pin_code": "679562",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "679563",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "679564",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "679571",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "679572",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "679573",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "679575",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "679576",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "679578",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "679579",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "679580",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "679581",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "679582",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "679583",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "679585",
+   "district_id": "mlp"
+  },
+  {
+   "pin_code": "680001",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680002",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680003",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680005",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680007",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680008",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680010",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680012",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680013",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680014",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680026",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680027",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680028",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680101",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680102",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680104",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680121",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680122",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680123",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680125",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680301",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680302",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680304",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680305",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680306",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680308",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680309",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680310",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680311",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680312",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680317",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680501",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680502",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680503",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680505",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680506",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680507",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680508",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680509",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680510",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680511",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680512",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680514",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680515",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680517",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680518",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680519",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680521",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680523",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680541",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680542",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680543",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680544",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680545",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680546",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680551",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680552",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680553",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680555",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680561",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680562",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680563",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680564",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680565",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680567",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680569",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680570",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680571",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680581",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680582",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680583",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680584",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680585",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680586",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680587",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680588",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680589",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680590",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680591",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680594",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680596",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680601",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680602",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680604",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680613",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680614",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680615",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680616",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680617",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680618",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680620",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680623",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680631",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680641",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680651",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680652",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680653",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680654",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680655",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680661",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680662",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680663",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680664",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680665",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680666",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680667",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "680667",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680668",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680669",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680671",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680681",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680682",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680683",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680684",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680686",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680687",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680689",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680691",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680697",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680699",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680701",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680702",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680703",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680712",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680721",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680722",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680724",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680731",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680732",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680733",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680734",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680741",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "680751",
+   "district_id": "tsr"
+  },
+  {
+   "pin_code": "682001",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "682002",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "682004",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "682005",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "682008",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "682010",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "682011",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "682017",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "682021",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "682024",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "682027",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "682030",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "682034",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "682038",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "682301",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "682303",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "682304",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "682305",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "682307",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "682308",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "682309",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "682310",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "682312",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "682313",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "682314",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "682315",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "682316",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "682317",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "682501",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "682502",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "682504",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "682505",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "682506",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "682507",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "682508",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "682509",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "683101",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "683105",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "683106",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "683110",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "683112",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "683502",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "683511",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "683512",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "683513",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "683514",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "683516",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "683517",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "683519",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "683522",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "683541",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "683542",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "683544",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "683545",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "683546",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "683549",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "683550",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "683556",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "683562",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "683565",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "683571",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "683572",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "683574",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "683575",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "683576",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "683577",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "683578",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "683579",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "683580",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "683581",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "683585",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "683587",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "685501",
+   "district_id": "idk"
+  },
+  {
+   "pin_code": "685503",
+   "district_id": "idk"
+  },
+  {
+   "pin_code": "685505",
+   "district_id": "idk"
+  },
+  {
+   "pin_code": "685507",
+   "district_id": "idk"
+  },
+  {
+   "pin_code": "685509",
+   "district_id": "idk"
+  },
+  {
+   "pin_code": "685511",
+   "district_id": "idk"
+  },
+  {
+   "pin_code": "685512",
+   "district_id": "idk"
+  },
+  {
+   "pin_code": "685514",
+   "district_id": "idk"
+  },
+  {
+   "pin_code": "685515",
+   "district_id": "idk"
+  },
+  {
+   "pin_code": "685531",
+   "district_id": "idk"
+  },
+  {
+   "pin_code": "685532",
+   "district_id": "idk"
+  },
+  {
+   "pin_code": "685533",
+   "district_id": "idk"
+  },
+  {
+   "pin_code": "685535",
+   "district_id": "idk"
+  },
+  {
+   "pin_code": "685551",
+   "district_id": "idk"
+  },
+  {
+   "pin_code": "685552",
+   "district_id": "idk"
+  },
+  {
+   "pin_code": "685553",
+   "district_id": "idk"
+  },
+  {
+   "pin_code": "685554",
+   "district_id": "idk"
+  },
+  {
+   "pin_code": "685561",
+   "district_id": "idk"
+  },
+  {
+   "pin_code": "685562",
+   "district_id": "idk"
+  },
+  {
+   "pin_code": "685563",
+   "district_id": "idk"
+  },
+  {
+   "pin_code": "685565",
+   "district_id": "idk"
+  },
+  {
+   "pin_code": "685566",
+   "district_id": "idk"
+  },
+  {
+   "pin_code": "685571",
+   "district_id": "idk"
+  },
+  {
+   "pin_code": "685581",
+   "district_id": "idk"
+  },
+  {
+   "pin_code": "685582",
+   "district_id": "idk"
+  },
+  {
+   "pin_code": "685583",
+   "district_id": "idk"
+  },
+  {
+   "pin_code": "685585",
+   "district_id": "idk"
+  },
+  {
+   "pin_code": "685586",
+   "district_id": "idk"
+  },
+  {
+   "pin_code": "685587",
+   "district_id": "idk"
+  },
+  {
+   "pin_code": "685588",
+   "district_id": "idk"
+  },
+  {
+   "pin_code": "685589",
+   "district_id": "idk"
+  },
+  {
+   "pin_code": "685590",
+   "district_id": "idk"
+  },
+  {
+   "pin_code": "685591",
+   "district_id": "idk"
+  },
+  {
+   "pin_code": "685595",
+   "district_id": "idk"
+  },
+  {
+   "pin_code": "685601",
+   "district_id": "idk"
+  },
+  {
+   "pin_code": "685602",
+   "district_id": "idk"
+  },
+  {
+   "pin_code": "685603",
+   "district_id": "idk"
+  },
+  {
+   "pin_code": "685604",
+   "district_id": "idk"
+  },
+  {
+   "pin_code": "685605",
+   "district_id": "idk"
+  },
+  {
+   "pin_code": "685606",
+   "district_id": "idk"
+  },
+  {
+   "pin_code": "685607",
+   "district_id": "idk"
+  },
+  {
+   "pin_code": "685608",
+   "district_id": "idk"
+  },
+  {
+   "pin_code": "685609",
+   "district_id": "idk"
+  },
+  {
+   "pin_code": "685612",
+   "district_id": "idk"
+  },
+  {
+   "pin_code": "685613",
+   "district_id": "idk"
+  },
+  {
+   "pin_code": "685614",
+   "district_id": "idk"
+  },
+  {
+   "pin_code": "685615",
+   "district_id": "idk"
+  },
+  {
+   "pin_code": "685616",
+   "district_id": "idk"
+  },
+  {
+   "pin_code": "685618",
+   "district_id": "idk"
+  },
+  {
+   "pin_code": "685619",
+   "district_id": "idk"
+  },
+  {
+   "pin_code": "685620",
+   "district_id": "idk"
+  },
+  {
+   "pin_code": "686002",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686003",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686005",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686008",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686010",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686011",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686012",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686015",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686016",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686019",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686020",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686022",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686102",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "686102",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686103",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686104",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686105",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686122",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686123",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686143",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686144",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686146",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686502",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686503",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686504",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686506",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686507",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686509",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686510",
+   "district_id": "pta"
+  },
+  {
+   "pin_code": "686511",
+   "district_id": "pta"
+  },
+  {
+   "pin_code": "686512",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686513",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686514",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686516",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686518",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686519",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686522",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686532",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686534",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "686536",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686537",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686538",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686539",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686540",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686541",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686542",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686543",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686544",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686547",
+   "district_id": "pta"
+  },
+  {
+   "pin_code": "686561",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686563",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686564",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686571",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686573",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686574",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686576",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686577",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686579",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686580",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686582",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686584",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686586",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686602",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686603",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686605",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686606",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686607",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686610",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686611",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686612",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686613",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686631",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686632",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686633",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686634",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686636",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686637",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686651",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686652",
+   "district_id": "ktm"
+  },
+  {
+   "pin_code": "686661",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "686662",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "686663",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "686664",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "686665",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "686667",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "686668",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "686669",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "686670",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "686671",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "686672",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "686673",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "686681",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "686691",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "686692",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "686693",
+   "district_id": "ekm"
+  },
+  {
+   "pin_code": "688001",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "688003",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "688004",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "688005",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "688006",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "688011",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "688014",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "688501",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "688502",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "688503",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "688504",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "688505",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "688506",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "688521",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "688522",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "688523",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "688524",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "688525",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "688526",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "688527",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "688528",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "688529",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "688530",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "688531",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "688532",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "688533",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "688534",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "688535",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "688536",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "688537",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "688539",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "688540",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "688541",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "688561",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "688562",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "688570",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "689102",
+   "district_id": "pta"
+  },
+  {
+   "pin_code": "689103",
+   "district_id": "pta"
+  },
+  {
+   "pin_code": "689106",
+   "district_id": "pta"
+  },
+  {
+   "pin_code": "689108",
+   "district_id": "pta"
+  },
+  {
+   "pin_code": "689109",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "689110",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "689110",
+   "district_id": "pta"
+  },
+  {
+   "pin_code": "689115",
+   "district_id": "pta"
+  },
+  {
+   "pin_code": "689121",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "689501",
+   "district_id": "pta"
+  },
+  {
+   "pin_code": "689502",
+   "district_id": "pta"
+  },
+  {
+   "pin_code": "689503",
+   "district_id": "pta"
+  },
+  {
+   "pin_code": "689505",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "689506",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "689508",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "689509",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "689512",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "689514",
+   "district_id": "pta"
+  },
+  {
+   "pin_code": "689515",
+   "district_id": "pta"
+  },
+  {
+   "pin_code": "689531",
+   "district_id": "pta"
+  },
+  {
+   "pin_code": "689533",
+   "district_id": "pta"
+  },
+  {
+   "pin_code": "689542",
+   "district_id": "pta"
+  },
+  {
+   "pin_code": "689543",
+   "district_id": "pta"
+  },
+  {
+   "pin_code": "689544",
+   "district_id": "pta"
+  },
+  {
+   "pin_code": "689549",
+   "district_id": "pta"
+  },
+  {
+   "pin_code": "689572",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "689573",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "689574",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "689581",
+   "district_id": "pta"
+  },
+  {
+   "pin_code": "689582",
+   "district_id": "pta"
+  },
+  {
+   "pin_code": "689583",
+   "district_id": "pta"
+  },
+  {
+   "pin_code": "689584",
+   "district_id": "pta"
+  },
+  {
+   "pin_code": "689585",
+   "district_id": "pta"
+  },
+  {
+   "pin_code": "689586",
+   "district_id": "pta"
+  },
+  {
+   "pin_code": "689592",
+   "district_id": "pta"
+  },
+  {
+   "pin_code": "689595",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "689611",
+   "district_id": "pta"
+  },
+  {
+   "pin_code": "689621",
+   "district_id": "pta"
+  },
+  {
+   "pin_code": "689622",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "689623",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "689624",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "689625",
+   "district_id": "pta"
+  },
+  {
+   "pin_code": "689641",
+   "district_id": "pta"
+  },
+  {
+   "pin_code": "689642",
+   "district_id": "pta"
+  },
+  {
+   "pin_code": "689643",
+   "district_id": "pta"
+  },
+  {
+   "pin_code": "689646",
+   "district_id": "pta"
+  },
+  {
+   "pin_code": "689647",
+   "district_id": "pta"
+  },
+  {
+   "pin_code": "689648",
+   "district_id": "pta"
+  },
+  {
+   "pin_code": "689650",
+   "district_id": "pta"
+  },
+  {
+   "pin_code": "689652",
+   "district_id": "pta"
+  },
+  {
+   "pin_code": "689656",
+   "district_id": "pta"
+  },
+  {
+   "pin_code": "689662",
+   "district_id": "pta"
+  },
+  {
+   "pin_code": "689663",
+   "district_id": "pta"
+  },
+  {
+   "pin_code": "689666",
+   "district_id": "pta"
+  },
+  {
+   "pin_code": "689667",
+   "district_id": "pta"
+  },
+  {
+   "pin_code": "689668",
+   "district_id": "pta"
+  },
+  {
+   "pin_code": "689672",
+   "district_id": "pta"
+  },
+  {
+   "pin_code": "689673",
+   "district_id": "pta"
+  },
+  {
+   "pin_code": "689674",
+   "district_id": "pta"
+  },
+  {
+   "pin_code": "689678",
+   "district_id": "pta"
+  },
+  {
+   "pin_code": "689691",
+   "district_id": "pta"
+  },
+  {
+   "pin_code": "689693",
+   "district_id": "pta"
+  },
+  {
+   "pin_code": "689694",
+   "district_id": "pta"
+  },
+  {
+   "pin_code": "689695",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "689696",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "689699",
+   "district_id": "pta"
+  },
+  {
+   "pin_code": "689711",
+   "district_id": "pta"
+  },
+  {
+   "pin_code": "690101",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "690103",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "690104",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "690105",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "690107",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "690110",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "690501",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "690502",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "690503",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "690504",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "690505",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "690506",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "690507",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "690508",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "690509",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "690513",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "690514",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "690515",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "690516",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "690517",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "690518",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "690519",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "690520",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "690521",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "690522",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "690523",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "690524",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "690525",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "690526",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "690527",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "690532",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "690533",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "690534",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "690535",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "690536",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "690540",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "690542",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "690548",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "690558",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "690559",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "690561",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "690572",
+   "district_id": "alp"
+  },
+  {
+   "pin_code": "690573",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "690574",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "691001",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "691004",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "691005",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "691010",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "691011",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "691015",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "691301",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "691302",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "691303",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "691306",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "691307",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "691308",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "691309",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "691310",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "691311",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "691312",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "691322",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "691331",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "691332",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "691333",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "691500",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "691501",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "691502",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "691503",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "691505",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "691506",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "691507",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "691508",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "691509",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "691516",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "691520",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "691521",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "691522",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "691524",
+   "district_id": "pta"
+  },
+  {
+   "pin_code": "691525",
+   "district_id": "pta"
+  },
+  {
+   "pin_code": "691526",
+   "district_id": "pta"
+  },
+  {
+   "pin_code": "691532",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "691533",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "691534",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "691535",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "691536",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "691537",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "691538",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "691540",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "691551",
+   "district_id": "pta"
+  },
+  {
+   "pin_code": "691553",
+   "district_id": "pta"
+  },
+  {
+   "pin_code": "691554",
+   "district_id": "pta"
+  },
+  {
+   "pin_code": "691555",
+   "district_id": "pta"
+  },
+  {
+   "pin_code": "691556",
+   "district_id": "pta"
+  },
+  {
+   "pin_code": "691559",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "691560",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "691571",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "691572",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "691573",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "691574",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "691576",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "691577",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "691578",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "691581",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "691582",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "691583",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "691584",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "691601",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "691602",
+   "district_id": "klm"
+  },
+  {
+   "pin_code": "695002",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695003",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695004",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695005",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695012",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695013",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695014",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695019",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695024",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695026",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695027",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695032",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695042",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695043",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695101",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695102",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695103",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695121",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695122",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695123",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695124",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695125",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695126",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695132",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695133",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695141",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695142",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695143",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695144",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695145",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695146",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695301",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695302",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695303",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695304",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695305",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695306",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695308",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695309",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695310",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695311",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695313",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695316",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695317",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695318",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695501",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695502",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695504",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695505",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695506",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695507",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695521",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695525",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695526",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695527",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695528",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695541",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695542",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695543",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695551",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695562",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695563",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695564",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695568",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695571",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695572",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695573",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695574",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695575",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695582",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695584",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695586",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695587",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695588",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695589",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695601",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695602",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695603",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695604",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695605",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695606",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695607",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695608",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695609",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695610",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695611",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695612",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695614",
+   "district_id": "tvm"
+  },
+  {
+   "pin_code": "695615",
+   "district_id": "tvm"
+  }
+ ]
+}

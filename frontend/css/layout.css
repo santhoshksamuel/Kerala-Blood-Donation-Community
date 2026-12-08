@@ -1,0 +1,251 @@
+/*
+ * Page layout: container, header, navigation, main, footer and grid helpers.
+ * Mobile first. Breakpoints: 768 px (tablet) and 1024 px (desktop).
+ */
+
+.container {
+  width: 100%;
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: 0 var(--space-4);
+}
+
+/* ---------- Header ---------- */
+
+.site-header {
+  background: var(--color-primary);
+  color: #ffffff;
+}
+
+.site-header .container {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+  padding-bottom: var(--space-2);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-target);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: var(--text-lg);
+  text-decoration: none;
+}
+
+.brand img {
+  width: 36px;
+  height: 36px;
+}
+
+/* Koottayma Kizhoor logo after the site name. It has a white background,
+   so it sits on a small white tile against the coloured header. */
+.brand img.brand-partner {
+  width: auto;
+  height: 64px;
+  padding: 3px;
+  background: #ffffff;
+  border-radius: var(--radius);
+}
+
+@media (min-width: 768px) {
+  .brand img.brand-partner {
+    height: 80px;
+  }
+}
+
+.site-header :focus-visible {
+  outline-color: #ffffff;
+}
+
+.nav-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--touch-target);
+  min-height: var(--touch-target);
+  padding: 0 var(--space-3);
+  background: transparent;
+  color: #ffffff;
+  border: 2px solid #ffffff;
+  border-radius: var(--radius);
+  font: inherit;
+  cursor: pointer;
+}
+
+.site-nav {
+  width: 100%;
+}
+
+/* Collapsed on small screens until the toggle sets aria-expanded="true". */
+.site-nav[data-collapsed="true"] {
+  display: none;
+}
+
+.site-nav ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.site-nav a,
+.site-nav button {
+  display: flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  padding: 0 var(--space-3);
+  color: #ffffff;
+  text-decoration: none;
+  background: transparent;
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+}
+
+.site-nav a:hover,
+.site-nav button:hover,
+.site-nav a[aria-current="page"] {
+  background: var(--color-primary-dark);
+  text-decoration: underline;
+}
+
+/* ---------- Main ---------- */
+
+main {
+  display: block;
+  padding: var(--space-5) 0 var(--space-7);
+}
+
+.page-title {
+  margin-bottom: var(--space-4);
+}
+
+.page-intro {
+  color: var(--color-muted);
+  max-width: 48rem;
+}
+
+/* ---------- Footer ---------- */
+
+.site-footer {
+  border-top: 1px solid var(--color-border-light);
+  background: var(--color-surface);
+  padding: var(--space-5) 0;
+  font-size: var(--text-sm);
+}
+
+.site-footer ul {
+  list-style: none;
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+}
+
+.site-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+}
+
+/* ---------- Layout helpers ---------- */
+
+/* Vertical rhythm for stacked blocks. */
+.stack > * + * {
+  margin-top: var(--space-4);
+}
+
+/* Horizontal group that wraps on narrow screens. */
+.cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.cluster-end {
+  justify-content: flex-end;
+}
+
+.cluster-between {
+  justify-content: space-between;
+}
+
+/* Responsive grid: one column on phones. */
+.grid {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: 1fr;
+}
+
+/* Two-panel page (for example form + summary): stacked on phones. */
+.split {
+  display: grid;
+  gap: var(--space-5);
+  grid-template-columns: 1fr;
+}
+
+.narrow {
+  max-width: 32rem;
+}
+
+.medium {
+  max-width: 48rem;
+}
+
+/* ---------- Tablet: 768 px ---------- */
+
+@media (min-width: 768px) {
+  .container {
+    padding: 0 var(--space-5);
+  }
+
+  .nav-toggle {
+    display: none;
+  }
+
+  .site-nav,
+  .site-nav[data-collapsed="true"] {
+    display: block;
+    width: auto;
+  }
+
+  .site-nav ul {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .site-nav a,
+  .site-nav button {
+    width: auto;
+  }
+
+  .grid-2,
+  .grid-3 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  h1 { font-size: 2rem; }
+}
+
+/* ---------- Desktop: 1024 px ---------- */
+
+@media (min-width: 1024px) {
+  .grid-3 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .split {
+    grid-template-columns: 2fr 1fr;
+  }
+}

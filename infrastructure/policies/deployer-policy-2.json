@@ -1,0 +1,180 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "DenyRegionalServicesOutsideApSouth1",
+      "Effect": "Deny",
+      "NotAction": [
+        "iam:*",
+        "cloudfront:*",
+        "sts:*"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "StringNotEquals": {
+          "aws:RequestedRegion": "ap-south-1"
+        }
+      }
+    },
+    {
+      "Sid": "DynamoDbKbdcTables",
+      "Effect": "Allow",
+      "Action": [
+        "dynamodb:CreateTable",
+        "dynamodb:UpdateTable",
+        "dynamodb:DeleteTable",
+        "dynamodb:Describe*",
+        "dynamodb:UpdateContinuousBackups",
+        "dynamodb:UpdateTimeToLive",
+        "dynamodb:TagResource",
+        "dynamodb:UntagResource",
+        "dynamodb:ListTagsOfResource",
+        "dynamodb:GetResourcePolicy"
+      ],
+      "Resource": [
+        "arn:aws:dynamodb:ap-south-1:*:table/kbdc-dev-*",
+        "arn:aws:dynamodb:ap-south-1:*:table/kbdc-prod-*"
+      ]
+    },
+    {
+      "Sid": "KmsCreateKeys",
+      "Effect": "Allow",
+      "Action": [
+        "kms:CreateKey",
+        "kms:ListAliases"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "KmsManageKeysInRegion",
+      "Effect": "Allow",
+      "Action": [
+        "kms:DescribeKey",
+        "kms:GetKeyPolicy",
+        "kms:PutKeyPolicy",
+        "kms:GetKeyRotationStatus",
+        "kms:EnableKeyRotation",
+        "kms:ScheduleKeyDeletion",
+        "kms:TagResource",
+        "kms:UntagResource",
+        "kms:ListResourceTags"
+      ],
+      "Resource": "arn:aws:kms:ap-south-1:*:key/*"
+    },
+    {
+      "Sid": "KmsKbdcAliases",
+      "Effect": "Allow",
+      "Action": [
+        "kms:CreateAlias",
+        "kms:UpdateAlias",
+        "kms:DeleteAlias"
+      ],
+      "Resource": [
+        "arn:aws:kms:ap-south-1:*:alias/kbdc-dev-*",
+        "arn:aws:kms:ap-south-1:*:alias/kbdc-prod-*",
+        "arn:aws:kms:ap-south-1:*:key/*"
+      ]
+    },
+    {
+      "Sid": "KmsUseKeysOnlyThroughTheseServices",
+      "Effect": "Allow",
+      "Action": [
+        "kms:GenerateDataKey",
+        "kms:Decrypt",
+        "kms:CreateGrant",
+        "kms:Encrypt"
+      ],
+      "Resource": "arn:aws:kms:ap-south-1:*:key/*",
+      "Condition": {
+        "StringEquals": {
+          "kms:ViaService": [
+            "dynamodb.ap-south-1.amazonaws.com",
+            "secretsmanager.ap-south-1.amazonaws.com",
+            "s3.ap-south-1.amazonaws.com"
+          ]
+        }
+      }
+    },
+    {
+      "Sid": "SecretsKbdcCreateAndManageNoRead",
+      "Effect": "Allow",
+      "Action": [
+        "secretsmanager:CreateSecret",
+        "secretsmanager:UpdateSecret",
+        "secretsmanager:DeleteSecret",
+        "secretsmanager:DescribeSecret",
+        "secretsmanager:TagResource",
+        "secretsmanager:UntagResource"
+      ],
+      "Resource": [
+        "arn:aws:secretsmanager:ap-south-1:*:secret:kbdc/dev/*",
+        "arn:aws:secretsmanager:ap-south-1:*:secret:kbdc/prod/*"
+      ]
+    },
+    {
+      "Sid": "SecretsGenerateRandomValues",
+      "Effect": "Allow",
+      "Action": "secretsmanager:GetRandomPassword",
+      "Resource": "*"
+    },
+    {
+      "Sid": "WafKbdcWebAcl",
+      "Effect": "Allow",
+      "Action": [
+        "wafv2:CreateWebACL",
+        "wafv2:UpdateWebACL",
+        "wafv2:DeleteWebACL",
+        "wafv2:GetWebACL",
+        "wafv2:AssociateWebACL",
+        "wafv2:DisassociateWebACL",
+        "wafv2:GetWebACLForResource",
+        "wafv2:TagResource",
+        "wafv2:UntagResource",
+        "wafv2:ListTagsForResource"
+      ],
+      "Resource": [
+        "arn:aws:wafv2:ap-south-1:*:regional/webacl/kbdc-dev-*/*",
+        "arn:aws:wafv2:ap-south-1:*:regional/webacl/kbdc-prod-*/*",
+        "arn:aws:wafv2:ap-south-1:*:regional/managedruleset/*/*",
+        "arn:aws:apigateway:ap-south-1::/restapis/*/stages/*"
+      ]
+    },
+    {
+      "Sid": "CloudFrontDistributionGlobalService",
+      "Effect": "Allow",
+      "Action": [
+        "cloudfront:CreateDistribution",
+        "cloudfront:UpdateDistribution",
+        "cloudfront:DeleteDistribution",
+        "cloudfront:GetDistribution",
+        "cloudfront:GetDistributionConfig",
+        "cloudfront:CreateInvalidation",
+        "cloudfront:GetInvalidation",
+        "cloudfront:TagResource",
+        "cloudfront:UntagResource",
+        "cloudfront:ListTagsForResource"
+      ],
+      "Resource": "arn:aws:cloudfront::*:distribution/*"
+    },
+    {
+      "Sid": "CloudFrontOacAndHeadersPolicyGlobalService",
+      "Effect": "Allow",
+      "Action": [
+        "cloudfront:CreateOriginAccessControl",
+        "cloudfront:GetOriginAccessControl",
+        "cloudfront:UpdateOriginAccessControl",
+        "cloudfront:DeleteOriginAccessControl",
+        "cloudfront:CreateResponseHeadersPolicy",
+        "cloudfront:GetResponseHeadersPolicy",
+        "cloudfront:UpdateResponseHeadersPolicy",
+        "cloudfront:DeleteResponseHeadersPolicy",
+        "cloudfront:GetCachePolicy"
+      ],
+      "Resource": [
+        "arn:aws:cloudfront::*:origin-access-control/*",
+        "arn:aws:cloudfront::*:response-headers-policy/*",
+        "arn:aws:cloudfront::*:cache-policy/*"
+      ]
+    }
+  ]
+}

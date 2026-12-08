@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Edit my details - Kerala Blood Donation Community</title>
+  <meta name="description" content="Open your donor details with your mobile number and PIN.">
+  <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/forms.css">
+  <link rel="stylesheet" href="/css/home.css">
+  <script src="/js/config.js"></script>
+  <script type="module" src="/js/pages/login.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="/index.html">
+        <img src="/assets/logo.svg" alt="" width="36" height="36">
+        <span>Kerala Blood Donation Community</span>
+        <img class="brand-partner" src="/assets/koottayma-kizhoor.jpg" alt="Koottayma Kizhoor" width="82" height="80">
+      </a>
+      <button class="nav-toggle" type="button">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="/index.html">Home</a></li>
+          <li><a href="/pages/search.html">Search donors</a></li>
+          <li><a href="/pages/centres.html">Blood centres</a></li>
+          <li data-auth="signed-out"><a href="/pages/login.html">Edit my details</a></li>
+          <li data-role="donor"><a href="/pages/dashboard.html">My dashboard</a></li>
+          <li data-role="staff"><a href="/pages/admin/index.html">Admin</a></li>
+          <li data-auth="signed-in"><button type="button" data-action="logout">Sign out</button></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="home-main">
+    <section class="page-banner" aria-labelledby="page-title">
+      <div class="container">
+        <h1 id="page-title">Edit my details</h1>
+        <p id="page-lead">Enter the mobile number you registered with and your PIN.</p>
+      </div>
+    </section>
+
+    <div class="container narrow info-body">
+      <div id="login-alert" hidden></div>
+
+      <form id="pin-form" class="card" novalidate>
+        <h2 class="mt-0">Your mobile number and PIN</h2>
+        <div class="field">
+          <label for="mobile">Mobile number<span class="required-mark" aria-hidden="true">*</span></label>
+          <span class="hint" id="mobile-hint">The 10-digit number you registered with, for example 98765 43210.</span>
+          <input type="tel" id="mobile" name="mobile" inputmode="tel" autocomplete="tel-national"
+                 maxlength="16" required aria-describedby="mobile-hint">
+        </div>
+        <div class="field">
+          <label for="pin">PIN<span class="required-mark" aria-hidden="true">*</span></label>
+          <span class="hint" id="pin-hint">The 4 to 6 digit PIN you chose when you registered.</span>
+          <input type="password" id="pin" name="pin" class="otp-input" inputmode="numeric" pattern="[0-9]{4,6}"
+                 maxlength="6" autocomplete="current-password" required aria-describedby="pin-hint">
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-block" id="signin-btn">Open my details</button>
+        </div>
+      </form>
+
+      <p class="mt-6">Not registered yet? <a href="/pages/register.html">Register as a donor</a>.</p>
+      <p class="text-small text-muted">
+        Forgot your PIN? Ask an administrator through the <a href="/pages/contact.html">contact page</a>;
+        they will check who you are and set a new PIN. After 5 wrong PINs, this number is locked for up to 15 minutes.
+      </p>
+      <p class="text-small text-muted">Administrators: <a href="/pages/admin/login.html">admin sign-in</a>.</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <nav aria-label="Information">
+        <ul>
+          <li><a href="/pages/how-it-works.html">How it works</a></li>
+          <li><a href="/pages/donor-guidance.html">Donor guidance</a></li>
+          <li><a href="/pages/privacy.html">Privacy</a></li>
+          <li><a href="/pages/contact.html">Contact</a></li>
+        </ul>
+      </nav>
+      <p class="text-muted mb-0">Kerala Blood Donation Community</p>
+    </div>
+  </footer>
+</body>
+</html>

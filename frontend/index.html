@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kerala Blood Donation Community - Find donors, give blood, save lives</title>
+  <meta name="description" content="Find voluntary blood donors and verified blood centres across Kerala. Register as a donor and help save lives.">
+  <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/forms.css">
+  <link rel="stylesheet" href="/css/home.css">
+  <script src="/js/config.js"></script>
+  <script type="module" src="/js/pages/home.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="/index.html">
+        <img src="/assets/logo.svg" alt="" width="36" height="36">
+        <span>Kerala Blood Donation Community</span>
+        <img class="brand-partner" src="/assets/koottayma-kizhoor.jpg" alt="Koottayma Kizhoor" width="82" height="80">
+      </a>
+      <button class="nav-toggle" type="button">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="/index.html">Home</a></li>
+          <li><a href="/pages/search.html">Search donors</a></li>
+          <li><a href="/pages/centres.html">Blood centres</a></li>
+          <li data-auth="signed-out"><a href="/pages/login.html">Edit my details</a></li>
+          <li data-role="donor"><a href="/pages/dashboard.html">My dashboard</a></li>
+          <li data-role="staff"><a href="/pages/admin/index.html">Admin</a></li>
+          <li data-auth="signed-in"><button type="button" data-action="logout">Sign out</button></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="home-main">
+
+    <!-- ===== Hero ===== -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container">
+        <div>
+          <span class="hero-eyebrow" lang="ml">രക്തദാനം മഹാദാനം</span>
+          <h1 id="hero-title">
+            Give blood.
+            <span class="accent">Give someone tomorrow.</span>
+          </h1>
+          <p class="hero-lead">
+            Kerala Blood Donation Community connects people who need blood with voluntary donors
+            nearby. Search by blood group and area, or register as a donor.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-large btn-light" href="/pages/search.html">Find a donor</a>
+            <a class="btn btn-large btn-outline-light" id="register-link" href="/pages/register.html">Become a donor</a>
+          </div>
+        </div>
+        <img class="hero-art" src="/assets/hero.svg" alt="" width="400" height="360">
+      </div>
+    </section>
+
+    <!-- ===== Quick facts ===== -->
+    <section class="fact-strip" aria-label="Blood donation facts">
+      <div class="container">
+        <ul>
+          <li class="fact">
+            <span class="fact-value">Up to 3</span>
+            <span class="fact-label">patients can be helped by one donation, once it is separated into red cells, plasma and platelets</span>
+          </li>
+          <li class="fact">
+            <span class="fact-value">100%</span>
+            <span class="fact-label">of blood comes from donors. It cannot be made in a factory or laboratory</span>
+          </li>
+          <li class="fact">
+            <span class="fact-value">10&ndash;15 min</span>
+            <span class="fact-label">is about how long the blood collection itself takes</span>
+          </li>
+          <li class="fact">
+            <span class="fact-value">14 June</span>
+            <span class="fact-label">is World Blood Donor Day, observed every year</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <div class="container">
+      <div id="home-status" class="mt-6" hidden></div>
+    </div>
+
+    <!-- ===== Why donate ===== -->
+    <section class="section" aria-labelledby="why-title">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">Why it matters</span>
+          <h2 id="why-title">Every drop counts</h2>
+          <p>
+            Hospitals need blood every day, not only after disasters. A steady supply from voluntary
+            donors keeps patients safe when they need it most.
+          </p>
+        </div>
+
+        <ul class="feature-grid">
+          <li class="feature">
+            <span class="icon-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>
+            </span>
+            <h3>Emergencies and surgery</h3>
+            <p>Road accident victims, people having major surgery and mothers with complications during childbirth can need blood at very short notice.</p>
+          </li>
+          <li class="feature">
+            <span class="icon-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+            </span>
+            <h3>Patients who need it regularly</h3>
+            <p>People with thalassaemia need transfusions throughout their lives, and many cancer patients need platelets during treatment.</p>
+          </li>
+          <li class="feature">
+            <span class="icon-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            </span>
+            <h3>It cannot be stored for long</h3>
+            <p>Platelets last only about five days and red cells a few weeks. Supplies have to be renewed by new donations all the time.</p>
+          </li>
+          <li class="feature">
+            <span class="icon-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
+            </span>
+            <h3>Safe and simple for you</h3>
+            <p>A new sterile, single-use needle is used for every donor. You also get a short health check, including haemoglobin and blood pressure.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ===== Featured slogan ===== -->
+    <section class="section section-tint" aria-labelledby="quotes-title">
+      <div class="container">
+        <figure class="quote-feature">
+          <blockquote><p>The gift of blood is the gift of life.</p></blockquote>
+          <figcaption>Popular blood donation slogan</figcaption>
+        </figure>
+
+        <div class="section-header">
+          <span class="section-kicker">Words that inspire</span>
+          <h2 id="quotes-title">On giving to others</h2>
+        </div>
+
+        <ul class="quote-grid">
+          <li>
+            <figure class="quote">
+              <blockquote><p>No one has ever become poor by giving.</p></blockquote>
+              <figcaption>Anne Frank<span class="text-muted">&ldquo;Give!&rdquo;, 1944</span></figcaption>
+            </figure>
+          </li>
+          <li>
+            <figure class="quote">
+              <blockquote><p>Life&rsquo;s most persistent and urgent question is, &lsquo;What are you doing for others?&rsquo;</p></blockquote>
+              <figcaption>Martin Luther King Jr.<span class="text-muted">Speech in Montgomery, 1957</span></figcaption>
+            </figure>
+          </li>
+          <li>
+            <figure class="quote">
+              <blockquote><p>Only a life lived for others is a life worthwhile.</p></blockquote>
+              <figcaption>Albert Einstein<span class="text-muted">1932</span></figcaption>
+            </figure>
+          </li>
+          <li>
+            <figure class="quote">
+              <blockquote><p>What we have done for ourselves alone dies with us; what we have done for others and the world remains and is immortal.</p></blockquote>
+              <figcaption>Albert Pike</figcaption>
+            </figure>
+          </li>
+          <li>
+            <figure class="quote">
+              <blockquote><p>Be the reason for someone&rsquo;s heartbeat.</p></blockquote>
+              <figcaption>Popular blood donation slogan</figcaption>
+            </figure>
+          </li>
+          <li>
+            <figure class="quote">
+              <blockquote><p>A few minutes of your time can mean a lifetime for someone else.</p></blockquote>
+              <figcaption>Popular blood donation slogan</figcaption>
+            </figure>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ===== How it works ===== -->
+    <section class="section" aria-labelledby="how-title">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">How it works</span>
+          <h2 id="how-title">Simple for donors and for families in need</h2>
+        </div>
+
+        <h3>If you need blood</h3>
+        <ol class="steps">
+          <li class="step">
+            <h4>Choose blood group and area</h4>
+            <p>Pick the blood group and the district, taluk or local body where blood is needed. You can also search within a distance.</p>
+          </li>
+          <li class="step">
+            <h4>See matching donors</h4>
+            <p>Donors who agreed to be listed and contacted are shown straight away, with the closest matches first. No sign-in is needed.</p>
+          </li>
+          <li class="step">
+            <h4>Call a donor</h4>
+            <p>See matching donors with their phone numbers and call them directly. Only donors who are currently eligible are shown.</p>
+          </li>
+        </ol>
+
+        <h3 class="mt-6">If you want to donate</h3>
+        <ol class="steps">
+          <li class="step">
+            <h4>Register with your mobile and a PIN</h4>
+            <p>Enter your mobile number and choose a 4 to 6 digit PIN. You use them later to change your details.</p>
+          </li>
+          <li class="step">
+            <h4>Fill in your profile</h4>
+            <p>Add your blood group, address and the areas where you are willing to donate. You decide whether to be listed.</p>
+          </li>
+          <li class="step">
+            <h4>Help when you can</h4>
+            <p>Report each donation. You are hidden from search during your recovery period and shown again automatically.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ===== Eligibility ===== -->
+    <section class="section section-tint" aria-labelledby="elig-title">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">Can I donate?</span>
+          <h2 id="elig-title">Basic eligibility</h2>
+          <p>General guidance followed in India. The blood centre makes the final decision after a short check.</p>
+        </div>
+
+        <ul class="checklist">
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>
+            <span><strong>Age 18 to 65 years</strong>First-time donors should usually be under 60.</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>
+            <span><strong>Weight at least 45 kg</strong>Some centres need a higher weight for larger donations.</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>
+            <span><strong>Haemoglobin 12.5 g/dL or more</strong>The centre checks this with a quick finger-prick test.</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>
+            <span><strong>Gap since your last donation</strong>At least 90 days for men and 120 days for women for whole blood.</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>
+            <span><strong>Feeling well on the day</strong>No fever, cold or infection. Eat a light meal and drink water before donating.</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>
+            <span><strong>Tell the staff about your health</strong>Mention medicines, recent illness, surgery, tattoos or travel so they can advise you.</span>
+          </li>
+        </ul>
+        <p class="text-center"><a href="/pages/donor-guidance.html">Read the donor guidance</a></p>
+      </div>
+    </section>
+
+    <!-- ===== Compatibility ===== -->
+    <section class="section" aria-labelledby="compat-title">
+      <div class="container medium">
+        <div class="section-header">
+          <span class="section-kicker">Know your type</span>
+          <h2 id="compat-title">Blood group compatibility</h2>
+          <p>For red blood cell transfusion. O negative can be given to anyone, and AB positive can receive from anyone.</p>
+        </div>
+
+        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="compat-title">
+          <table class="data compat">
+            <caption class="visually-hidden">Red cell compatibility by blood group</caption>
+            <thead>
+              <tr><th scope="col">Blood group</th><th scope="col">Can give to</th><th scope="col">Can receive from</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">O&minus;</th><td>Everyone</td><td>O&minus;</td></tr>
+              <tr><th scope="row">O+</th><td>O+, A+, B+, AB+</td><td>O+, O&minus;</td></tr>
+              <tr><th scope="row">A&minus;</th><td>A&minus;, A+, AB&minus;, AB+</td><td>A&minus;, O&minus;</td></tr>
+              <tr><th scope="row">A+</th><td>A+, AB+</td><td>A+, A&minus;, O+, O&minus;</td></tr>
+              <tr><th scope="row">B&minus;</th><td>B&minus;, B+, AB&minus;, AB+</td><td>B&minus;, O&minus;</td></tr>
+              <tr><th scope="row">B+</th><td>B+, AB+</td><td>B+, B&minus;, O+, O&minus;</td></tr>
+              <tr><th scope="row">AB&minus;</th><td>AB&minus;, AB+</td><td>AB&minus;, A&minus;, B&minus;, O&minus;</td></tr>
+              <tr><th scope="row">AB+</th><td>AB+</td><td>Everyone</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Myths and facts ===== -->
+    <section class="section section-tint" aria-labelledby="myth-title">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">Myths and facts</span>
+          <h2 id="myth-title">Don&rsquo;t let a myth stop you</h2>
+        </div>
+
+        <div class="myth-list">
+          <div class="myth">
+            <p class="myth-q"><span class="badge badge-error">Myth</span>Donating blood makes you weak for weeks.</p>
+            <p class="myth-a"><span class="badge badge-success">Fact</span>Most donors go back to normal activity the same day. Your body replaces the lost fluid within a day or two.</p>
+          </div>
+          <div class="myth">
+            <p class="myth-q"><span class="badge badge-error">Myth</span>You can catch an infection by donating.</p>
+            <p class="myth-a"><span class="badge badge-success">Fact</span>Every donor gets a new, sterile, single-use needle and bag. There is no risk of catching an infection from donating.</p>
+          </div>
+          <div class="myth">
+            <p class="myth-q"><span class="badge badge-error">Myth</span>Donating takes the whole day.</p>
+            <p class="myth-a"><span class="badge badge-success">Fact</span>The collection takes about 10 to 15 minutes. With registration, the health check and rest, most visits take under an hour.</p>
+          </div>
+          <div class="myth">
+            <p class="myth-q"><span class="badge badge-error">Myth</span>My blood group is common, so it is not needed.</p>
+            <p class="myth-a"><span class="badge badge-success">Fact</span>Common groups are needed the most, because most patients have them too.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Closing call to action ===== -->
+    <section class="cta-band" aria-labelledby="cta-title">
+      <div class="container">
+        <h2 id="cta-title">Be a hero for someone in Kerala today</h2>
+        <p>It takes a few minutes to register. You choose where you are willing to donate, and you can pause your listing at any time.</p>
+        <div class="hero-actions">
+          <a class="btn btn-large btn-light" id="register-link-2" href="/pages/register.html">Register as donor</a>
+          <a class="btn btn-large btn-outline-light" href="/pages/centres.html">Find blood centres</a>
+        </div>
+      </div>
+    </section>
+
+    <div class="container">
+      <p class="source-note">
+        Facts and eligibility are general information, based on guidance from the National Blood Transfusion
+        Council (India) and the World Health Organization. Always follow the advice of the blood centre.
+      </p>
+      <p class="disclaimer text-center">
+        This platform does not guarantee donor availability or medical eligibility. Final screening
+        is performed by authorised medical staff at the blood centre.
+      </p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <nav aria-label="Information">
+        <ul>
+          <li><a href="/pages/how-it-works.html">How it works</a></li>
+          <li><a href="/pages/donor-guidance.html">Donor guidance</a></li>
+          <li><a href="/pages/privacy.html">Privacy</a></li>
+          <li><a href="/pages/contact.html">Contact</a></li>
+        </ul>
+      </nav>
+      <p class="text-muted mb-0">Kerala Blood Donation Community</p>
+    </div>
+  </footer>
+</body>
+</html>

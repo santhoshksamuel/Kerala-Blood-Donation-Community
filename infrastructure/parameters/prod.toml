@@ -1,0 +1,35 @@
+# SAM CLI configuration for the prod environment.
+# Run SAM commands from the infrastructure/ directory, for example:
+#   sam validate --config-file parameters/prod.toml
+#   sam build    --config-file parameters/prod.toml
+#   sam deploy   --config-file parameters/prod.toml  (only with explicit approval)
+# Region is fixed to ap-south-1. The template also refuses any other region.
+version = 0.1
+
+[default.global.parameters]
+stack_name = "kbdc-prod"
+region = "ap-south-1"
+
+[default.validate.parameters]
+template_file = "template.yaml"
+lint = true
+
+[default.build.parameters]
+template_file = "template.yaml"
+cached = true
+parallel = true
+
+[default.deploy.parameters]
+# sam deploy uses the built template in .aws-sam/build after sam build.
+capabilities = "CAPABILITY_IAM CAPABILITY_AUTO_EXPAND"
+confirm_changeset = true
+fail_on_empty_changeset = false
+# resolve_s3 lets SAM create/reuse its managed artifact bucket in ap-south-1.
+resolve_s3 = true
+s3_prefix = "kbdc-prod"
+# AllowedOrigin: replace the placeholder with the WebsiteUrl stack output
+# after the first deploy, then deploy again (CORS cannot reference the
+# distribution directly without a dependency cycle).
+# LogRetentionDays is a placeholder until AD-013 sets retention.
+parameter_overrides = "EnvName=\"prod\" AllowedOrigin=\"https://not-configured.invalid\" LogRetentionDays=\"90\" ApiThrottleRate=\"50\" ApiThrottleBurst=\"100\" AuthThrottleRate=\"5\" AuthThrottleBurst=\"10\" WafAuthRateLimit=\"100\" WafGlobalRateLimit=\"2000\""
+tags = "project=\"kbdc\" environment=\"prod\""

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Search donors - Kerala Blood Donation Community</title>
+  <meta name="description" content="Find voluntary blood donors by blood group and area in Kerala.">
+  <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/forms.css">
+  <link rel="stylesheet" href="/css/home.css">
+  <script src="/js/config.js"></script>
+  <script type="module" src="/js/pages/search.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="/index.html">
+        <img src="/assets/logo.svg" alt="" width="36" height="36">
+        <span>Kerala Blood Donation Community</span>
+        <img class="brand-partner" src="/assets/koottayma-kizhoor.jpg" alt="Koottayma Kizhoor" width="82" height="80">
+      </a>
+      <button class="nav-toggle" type="button">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="/index.html">Home</a></li>
+          <li><a href="/pages/search.html">Search donors</a></li>
+          <li><a href="/pages/centres.html">Blood centres</a></li>
+          <li data-auth="signed-out"><a href="/pages/login.html">Edit my details</a></li>
+          <li data-role="donor"><a href="/pages/dashboard.html">My dashboard</a></li>
+          <li data-role="staff"><a href="/pages/admin/index.html">Admin</a></li>
+          <li data-auth="signed-in"><button type="button" data-action="logout">Sign out</button></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="home-main">
+    <section class="page-banner" aria-labelledby="page-title">
+      <div class="container">
+        <h1 id="page-title">Search donors</h1>
+        <p>Find voluntary donors by blood group and area. Only donors who agreed to be listed and contacted are shown.</p>
+      </div>
+    </section>
+
+    <div class="container info-body">
+      <div id="page-alert" hidden></div>
+
+      <div class="split">
+        <div>
+          <!-- ===== Criteria ===== -->
+          <form id="search-form" class="card" novalidate aria-labelledby="criteria-title">
+            <h2 id="criteria-title" class="card-title">What do you need?</h2>
+
+            <div class="field">
+              <label for="blood_group">Blood group<span class="required-mark" aria-hidden="true">*</span></label>
+              <select id="blood_group" name="blood_group" class="input-short" required></select>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="district_id">District<span class="required-mark" aria-hidden="true">*</span></label>
+                <select id="district_id" name="district_id" required></select>
+              </div>
+              <div class="field">
+                <label for="taluk_id">Taluk (optional)</label>
+                <select id="taluk_id" name="taluk_id"></select>
+              </div>
+              <div class="field">
+                <label for="local_body_id">Local body (optional)</label>
+                <select id="local_body_id" name="local_body_id"></select>
+              </div>
+              <div class="field">
+                <label for="town_id">Town or area (optional)</label>
+                <select id="town_id" name="town_id"></select>
+              </div>
+            </div>
+
+            <fieldset>
+              <legend>Search by distance</legend>
+              <div class="check">
+                <input type="checkbox" id="use_radius" name="use_radius" aria-describedby="radius-hint">
+                <label for="use_radius">Find donors within a distance of the selected town</label>
+              </div>
+              <span class="hint" id="radius-hint">Choose a district, taluk, local body and town first. Distances are approximate.</span>
+              <div id="radius-options" hidden>
+                <div class="choice-group" role="radiogroup" aria-label="Distance">
+                  <div class="check"><input type="radio" id="km-20" name="km" value="20" data-field="radius.km" checked><label for="km-20">20 km</label></div>
+                  <div class="check"><input type="radio" id="km-30" name="km" value="30"><label for="km-30">30 km</label></div>
+                  <div class="check"><input type="radio" id="km-50" name="km" value="50"><label for="km-50">50 km</label></div>
+                  <div class="check"><input type="radio" id="km-100" name="km" value="100"><label for="km-100">100 km</label></div>
+                  <div class="check"><input type="radio" id="km-custom" name="km" value="custom"><label for="km-custom">Other</label></div>
+                </div>
+                <div class="field" id="custom-km-field" hidden>
+                  <label for="custom_km">Distance in km</label>
+                  <input type="number" id="custom_km" name="custom_km" class="input-short" inputmode="numeric" min="1" step="1">
+                </div>
+              </div>
+            </fieldset>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-large" id="search-btn">Search donors</button>
+            </div>
+          </form>
+
+          <!-- ===== Results ===== -->
+          <section id="results" class="mt-6" aria-labelledby="results-title" hidden>
+            <h2 id="results-title">Matching donors</h2>
+            <div id="notices"></div>
+            <div id="results-empty" class="empty-state" hidden></div>
+            <div class="table-wrap" id="results-wrap" tabindex="0" role="region" aria-labelledby="results-title" hidden>
+              <table class="data">
+                <thead>
+                  <tr>
+                    <th scope="col">Name</th>
+                    <th scope="col">Phone</th>
+                    <th scope="col">Area</th>
+                    <th scope="col">Approx. distance</th>
+                  </tr>
+                </thead>
+                <tbody id="results-body"></tbody>
+              </table>
+            </div>
+            <div class="pagination">
+              <p id="results-count" class="text-muted mb-0" aria-live="polite"></p>
+              <button type="button" class="btn btn-secondary" id="more-btn" hidden>Show more donors</button>
+            </div>
+            <p class="disclaimer">
+              This platform does not guarantee donor availability or medical eligibility. Final screening
+              is performed by authorised medical staff at the blood centre.
+            </p>
+          </section>
+        </div>
+
+        <aside aria-labelledby="tips-title">
+          <section class="card">
+            <h2 id="tips-title" class="card-title">Before you call</h2>
+            <ul class="mb-0">
+              <li>Donors are volunteers. Please call politely and only for a real need.</li>
+              <li>Tell the donor the hospital, the patient's blood group and when blood is needed.</li>
+              <li>Use donor numbers only to ask for blood. Do not share or reuse them.</li>
+              <li>Donors who donated recently are hidden until they are eligible again.</li>
+            </ul>
+          </section>
+          <section class="card mt-4">
+            <h2 class="card-title">Need a blood bank?</h2>
+            <p>Verified blood centres are listed with phone numbers and directions.</p>
+            <a class="btn btn-secondary" href="/pages/centres.html">Find blood centres</a>
+          </section>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <nav aria-label="Information">
+        <ul>
+          <li><a href="/pages/how-it-works.html">How it works</a></li>
+          <li><a href="/pages/donor-guidance.html">Donor guidance</a></li>
+          <li><a href="/pages/privacy.html">Privacy</a></li>
+          <li><a href="/pages/contact.html">Contact</a></li>
+        </ul>
+      </nav>
+      <p class="text-muted mb-0">Kerala Blood Donation Community</p>
+    </div>
+  </footer>
+</body>
+</html>

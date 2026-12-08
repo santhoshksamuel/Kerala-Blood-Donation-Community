@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin - Kerala Blood Donation Community</title>
+  <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/forms.css">
+  <link rel="stylesheet" href="/css/home.css">
+  <script src="/js/config.js"></script>
+  <script type="module" src="/js/pages/admin-index.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="/pages/admin/index.html">
+        <img src="/assets/logo.svg" alt="" width="36" height="36">
+        <span>KBDC Admin</span>
+      </a>
+      <button class="nav-toggle" type="button">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Admin">
+        <ul>
+          <li><a href="/pages/admin/index.html">Admin home</a></li>
+          <li><a href="/pages/admin/donors.html">Donors</a></li>
+          <li><a href="/pages/admin/centres.html">Centres</a></li>
+          <li><a href="/pages/admin/reference.html">Reference data</a></li>
+          <li><a href="/pages/admin/audit.html">Audit log</a></li>
+          <li data-role="super_admin"><a href="/pages/super/settings.html">Settings</a></li>
+          <li><a href="/index.html">Public site</a></li>
+          <li data-auth="signed-in"><button type="button" data-action="logout">Sign out</button></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="home-main">
+    <section class="page-banner" aria-labelledby="page-title">
+      <div class="container">
+        <h1 id="page-title">Administration</h1>
+        <p id="role-line">Manage donors, blood centres and reference data.</p>
+      </div>
+    </section>
+
+    <div class="container info-body">
+      <div id="page-alert" hidden></div>
+      <p class="alert alert-info">Every view of a donor's full record and every change you make is recorded in the audit log.</p>
+
+      <h2>Administration</h2>
+      <ul class="tile-list">
+        <li><a href="/pages/admin/donors.html">Donors<span class="tile-desc">Find donors, view and correct records, suspend or reinstate, reset a forgotten PIN, coordinates and donations.</span></a></li>
+        <li><a href="/pages/admin/centres.html">Blood centres<span class="tile-desc">Add and edit centres, and verify them with evidence.</span></a></li>
+        <li><a href="/pages/admin/reference.html">Reference data<span class="tile-desc">Districts, taluks, local bodies, towns, blood groups, PIN mappings and questionnaires.</span></a></li>
+        <li><a href="/pages/admin/audit.html">Audit log<span class="tile-desc">Review recorded actions by day, target, actor or category.</span></a></li>
+      </ul>
+
+      <section id="super-section" data-role="super_admin" hidden aria-labelledby="super-title">
+        <h2 id="super-title" class="mt-6">Super administrator</h2>
+        <ul class="tile-list">
+          <li><a href="/pages/super/settings.html">Platform settings<span class="tile-desc">Search radius, willingness locations and other limits within approved bounds.</span></a></li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p class="text-muted mb-0">Kerala Blood Donation Community - administration</p>
+    </div>
+  </footer>
+</body>
+</html>

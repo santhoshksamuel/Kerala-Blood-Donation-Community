@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Donors - KBDC Admin</title>
+  <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/forms.css">
+  <link rel="stylesheet" href="/css/home.css">
+  <script src="/js/config.js"></script>
+  <script type="module" src="/js/pages/admin-donors.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="/pages/admin/index.html">
+        <img src="/assets/logo.svg" alt="" width="36" height="36">
+        <span>KBDC Admin</span>
+      </a>
+      <button class="nav-toggle" type="button">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Admin">
+        <ul>
+          <li><a href="/pages/admin/index.html">Admin home</a></li>
+          <li><a href="/pages/admin/donors.html">Donors</a></li>
+          <li><a href="/pages/admin/centres.html">Centres</a></li>
+          <li><a href="/pages/admin/reference.html">Reference data</a></li>
+          <li><a href="/pages/admin/audit.html">Audit log</a></li>
+          <li data-role="super_admin"><a href="/pages/super/settings.html">Settings</a></li>
+          <li><a href="/index.html">Public site</a></li>
+          <li data-auth="signed-in"><button type="button" data-action="logout">Sign out</button></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="home-main">
+    <section class="page-banner" aria-labelledby="page-title">
+      <div class="container">
+        <h1 id="page-title">Donors</h1>
+        <p>Find a donor by district and name, or by mobile number.</p>
+      </div>
+    </section>
+
+    <div class="container info-body">
+      <div id="page-alert" hidden></div>
+
+      <form id="search-form" class="card" novalidate aria-labelledby="search-title">
+        <h2 id="search-title" class="card-title">Find donors</h2>
+        <fieldset>
+          <legend>Search by</legend>
+          <div class="choice-group">
+            <div class="check"><input type="radio" id="mode-district" name="mode" value="district" checked><label for="mode-district">District and name</label></div>
+            <div class="check"><input type="radio" id="mode-mobile" name="mode" value="mobile"><label for="mode-mobile">Mobile number</label></div>
+          </div>
+        </fieldset>
+
+        <div id="district-fields" class="field-row">
+          <div class="field">
+            <label for="district_id">District<span class="required-mark" aria-hidden="true">*</span></label>
+            <select id="district_id" name="district_id"></select>
+          </div>
+          <div class="field">
+            <label for="name_prefix">Name starts with (optional)</label>
+            <input type="text" id="name_prefix" name="name_prefix" maxlength="100" autocomplete="off">
+          </div>
+        </div>
+
+        <div id="mobile-fields" class="field" hidden>
+          <label for="mobile">Mobile number<span class="required-mark" aria-hidden="true">*</span></label>
+          <span class="hint" id="mobile-hint">Mobile lookups are recorded in the audit log.</span>
+          <input type="tel" id="mobile" name="mobile" class="input-short" inputmode="tel" maxlength="16" autocomplete="off" aria-describedby="mobile-hint">
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn" id="search-btn">Search</button>
+        </div>
+      </form>
+
+      <section id="results" class="mt-6" aria-labelledby="results-title" hidden>
+        <h2 id="results-title">Results</h2>
+        <div id="results-empty" class="empty-state" hidden>No donors found.</div>
+        <div class="table-wrap" id="results-wrap" tabindex="0" role="region" aria-labelledby="results-title">
+          <table class="data">
+            <thead>
+              <tr>
+                <th scope="col">Name</th>
+                <th scope="col">Blood group</th>
+                <th scope="col">District</th>
+                <th scope="col">Account</th>
+                <th scope="col">Availability</th>
+                <th scope="col">Hidden until</th>
+              </tr>
+            </thead>
+            <tbody id="results-body"></tbody>
+          </table>
+        </div>
+        <div class="pagination">
+          <p id="results-count" class="text-muted mb-0" aria-live="polite"></p>
+          <button type="button" class="btn btn-secondary" id="more-btn" hidden>Load more</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p class="text-muted mb-0">Kerala Blood Donation Community - administration</p>
+    </div>
+  </footer>
+</body>
+</html>

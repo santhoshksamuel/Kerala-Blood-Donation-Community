@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My dashboard - Kerala Blood Donation Community</title>
+  <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/forms.css">
+  <link rel="stylesheet" href="/css/home.css">
+  <script src="/js/config.js"></script>
+  <script type="module" src="/js/pages/dashboard.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="/index.html">
+        <img src="/assets/logo.svg" alt="" width="36" height="36">
+        <span>Kerala Blood Donation Community</span>
+        <img class="brand-partner" src="/assets/koottayma-kizhoor.jpg" alt="Koottayma Kizhoor" width="82" height="80">
+      </a>
+      <button class="nav-toggle" type="button">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="/index.html">Home</a></li>
+          <li><a href="/pages/search.html">Search donors</a></li>
+          <li><a href="/pages/centres.html">Blood centres</a></li>
+          <li data-auth="signed-out"><a href="/pages/login.html">Edit my details</a></li>
+          <li data-role="donor"><a href="/pages/dashboard.html">My dashboard</a></li>
+          <li data-role="staff"><a href="/pages/admin/index.html">Admin</a></li>
+          <li data-auth="signed-in"><button type="button" data-action="logout">Sign out</button></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="home-main">
+    <section class="page-banner" aria-labelledby="page-title">
+      <div class="container">
+        <h1 id="page-title">My dashboard</h1>
+        <p id="welcome">Thank you for being a donor.</p>
+      </div>
+    </section>
+
+    <div class="container info-body">
+      <div id="page-alert" hidden></div>
+      <div id="loading"><p class="loading" role="status">Loading your profile...</p></div>
+
+      <div id="dashboard" hidden>
+        <div class="split">
+          <div>
+            <!-- ===== Listing status ===== -->
+            <section class="panel" aria-labelledby="status-title">
+              <div class="cluster cluster-between">
+                <div>
+                  <p class="text-small text-muted mb-0">Your blood group</p>
+                  <span class="blood-group" id="blood-group"></span>
+                </div>
+                <div>
+                  <h2 id="status-title" class="visually-hidden">Listing status</h2>
+                  <span class="badge" id="status-badge"></span>
+                </div>
+              </div>
+              <p id="status-text" class="mt-4 mb-0"></p>
+              <ul id="status-reasons" class="mt-4 mb-0" hidden></ul>
+            </section>
+
+            <!-- ===== Donation history ===== -->
+            <section aria-labelledby="history-title" class="mt-6">
+              <h2 id="history-title">Donation history</h2>
+              <div id="history-empty" class="empty-state" hidden>No donations recorded yet.</div>
+              <div class="table-wrap" id="history-wrap" tabindex="0" role="region" aria-labelledby="history-title" hidden>
+                <table class="data">
+                  <thead>
+                    <tr>
+                      <th scope="col">Donation date</th>
+                      <th scope="col">Recorded by</th>
+                      <th scope="col">Hidden from search until</th>
+                      <th scope="col">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="history-body"></tbody>
+                </table>
+              </div>
+            </section>
+
+            <!-- ===== Report a donation ===== -->
+            <section aria-labelledby="report-title" class="mt-6">
+              <h2 id="report-title">Report a donation</h2>
+              <p class="text-muted">
+                Donated recently? Record it here. You will be hidden from search during your recovery
+                period and shown again automatically afterwards.
+              </p>
+              <form id="report-form" class="card" novalidate>
+                <div class="field">
+                  <label for="donation_date">Date of donation<span class="required-mark" aria-hidden="true">*</span></label>
+                  <span class="hint" id="donation-date-hint">The date cannot be in the future.</span>
+                  <input type="date" id="donation_date" name="donation_date" class="input-short" required aria-describedby="donation-date-hint">
+                </div>
+                <div class="form-actions">
+                  <button type="submit" class="btn" id="report-btn">Report donation</button>
+                </div>
+              </form>
+            </section>
+          </div>
+
+          <aside aria-labelledby="areas-title">
+            <section class="card">
+              <h2 id="areas-title" class="card-title">Where you are willing to donate</h2>
+              <ul class="chip-list" id="area-chips"></ul>
+              <p id="no-areas" class="text-muted text-small" hidden>No areas yet. Add at least one to appear in search.</p>
+              <div class="card-actions">
+                <a class="btn btn-secondary" href="/pages/profile.html">Edit profile and areas</a>
+              </div>
+            </section>
+
+            <section class="card mt-4">
+              <h2 class="card-title">Quick links</h2>
+              <ul class="mb-0">
+                <li><a href="/pages/profile.html">Change availability or consent</a></li>
+                <li><a href="/pages/centres.html">Find a blood centre</a></li>
+                <li><a href="/pages/donor-guidance.html">Donor guidance</a></li>
+              </ul>
+            </section>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <nav aria-label="Information">
+        <ul>
+          <li><a href="/pages/how-it-works.html">How it works</a></li>
+          <li><a href="/pages/donor-guidance.html">Donor guidance</a></li>
+          <li><a href="/pages/privacy.html">Privacy</a></li>
+          <li><a href="/pages/contact.html">Contact</a></li>
+        </ul>
+      </nav>
+      <p class="text-muted mb-0">Kerala Blood Donation Community</p>
+    </div>
+  </footer>
+</body>
+</html>

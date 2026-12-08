@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Donor record - KBDC Admin</title>
+  <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/forms.css">
+  <link rel="stylesheet" href="/css/home.css">
+  <script src="/js/config.js"></script>
+  <script type="module" src="/js/pages/admin-donor.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="/pages/admin/index.html">
+        <img src="/assets/logo.svg" alt="" width="36" height="36">
+        <span>KBDC Admin</span>
+      </a>
+      <button class="nav-toggle" type="button">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Admin">
+        <ul>
+          <li><a href="/pages/admin/index.html">Admin home</a></li>
+          <li><a href="/pages/admin/donors.html">Donors</a></li>
+          <li><a href="/pages/admin/centres.html">Centres</a></li>
+          <li><a href="/pages/admin/reference.html">Reference data</a></li>
+          <li><a href="/pages/admin/audit.html">Audit log</a></li>
+          <li data-role="super_admin"><a href="/pages/super/settings.html">Settings</a></li>
+          <li><a href="/index.html">Public site</a></li>
+          <li data-auth="signed-in"><button type="button" data-action="logout">Sign out</button></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="home-main">
+    <section class="page-banner" aria-labelledby="page-title">
+      <div class="container">
+        <h1 id="page-title">Donor record</h1>
+        <p>Viewing this record is recorded in the audit log.</p>
+      </div>
+    </section>
+
+    <div class="container info-body">
+      <p class="mt-0"><a href="/pages/admin/donors.html">&larr; Back to donor search</a></p>
+      <div id="page-alert" hidden></div>
+      <div id="loading"><p class="loading" role="status">Loading donor record...</p></div>
+
+      <div id="record" hidden>
+        <!-- ===== Summary ===== -->
+        <section class="panel" aria-labelledby="summary-title">
+          <div class="cluster cluster-between">
+            <h2 id="summary-title" class="mb-0"></h2>
+            <span id="summary-status"></span>
+          </div>
+          <dl class="summary-list mt-4" id="summary-list"></dl>
+          <p class="mt-4 mb-0"><a id="audit-link" href="/pages/admin/audit.html">View audit history for this donor</a></p>
+        </section>
+
+        <!-- ===== Account status ===== -->
+        <form id="status-form" class="card mb-4" novalidate aria-labelledby="status-title">
+          <h2 id="status-title" class="card-title">Account status</h2>
+          <div id="status-alert" hidden></div>
+          <p id="status-text"></p>
+          <div id="status-controls">
+            <div class="field">
+              <label for="status_reason">Reason<span class="required-mark" aria-hidden="true">*</span></label>
+              <span class="hint" id="status-reason-hint">3 to 300 characters. Stored in the audit log.</span>
+              <textarea id="status_reason" name="reason" data-field="reason" rows="2" maxlength="300" aria-describedby="status-reason-hint"></textarea>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-danger" id="status-btn">Suspend donor</button>
+            </div>
+          </div>
+        </form>
+
+        <!-- ===== PIN reset (Change 001) ===== -->
+        <form id="pin-reset-form" class="card mb-4" novalidate aria-labelledby="pin-reset-title">
+          <h2 id="pin-reset-title" class="card-title">Set a new PIN</h2>
+          <div id="pin-reset-alert" hidden></div>
+          <p class="hint">Only when the donor has forgotten their PIN. Check who they are first, for example by calling the registered number. The donor's sessions end and the old PIN stops working.</p>
+          <div class="field">
+            <label for="new_pin">New PIN<span class="required-mark" aria-hidden="true">*</span></label>
+            <span class="hint" id="new-pin-hint">4 to 6 digits; not 1234 or one digit repeated.</span>
+            <input type="password" id="new_pin" name="pin" class="input-short" inputmode="numeric" pattern="[0-9]{4,6}"
+                   maxlength="6" autocomplete="new-password" aria-describedby="new-pin-hint">
+          </div>
+          <div class="field">
+            <label for="pin_reason">Reason<span class="required-mark" aria-hidden="true">*</span></label>
+            <span class="hint" id="pin-reason-hint">3 to 300 characters, for example how you checked who the donor is. Stored in the audit log.</span>
+            <textarea id="pin_reason" name="reason" rows="2" maxlength="300" aria-describedby="pin-reason-hint"></textarea>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn" id="pin-reset-btn">Set new PIN</button>
+          </div>
+        </form>
+
+        <!-- ===== Correct details ===== -->
+        <form id="correct-form" class="card mb-4" novalidate aria-labelledby="correct-title">
+          <h2 id="correct-title" class="card-title">Correct details</h2>
+          <div id="correct-alert" hidden></div>
+          <p class="hint">Consent and availability can only be changed by the donor.</p>
+          <div class="field">
+            <label for="full_name">Full name</label>
+            <input type="text" id="full_name" name="full_name" maxlength="100">
+          </div>
+          <div class="field">
+            <label for="blood_group">Blood group</label>
+            <select id="blood_group" name="blood_group" class="input-short"></select>
+          </div>
+          <div class="field">
+            <label for="address">Address</label>
+            <textarea id="address" name="address" rows="3" maxlength="300"></textarea>
+          </div>
+          <div class="field-row field-row-3">
+            <div class="field">
+              <label for="district_id">District</label>
+              <select id="district_id" name="district_id"></select>
+            </div>
+            <div class="field">
+              <label for="taluk_id">Taluk</label>
+              <select id="taluk_id" name="taluk_id"></select>
+            </div>
+            <div class="field">
+              <label for="local_body_id">Local body (optional)</label>
+              <select id="local_body_id" name="local_body_id"></select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="pin_code">PIN code</label>
+            <input type="text" id="pin_code" name="pin_code" class="input-short" inputmode="numeric" maxlength="6">
+          </div>
+          <div class="field">
+            <label for="correct_reason">Reason for the correction<span class="required-mark" aria-hidden="true">*</span></label>
+            <textarea id="correct_reason" name="reason" data-field="reason" rows="2" maxlength="300"></textarea>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn" id="correct-btn">Save correction</button>
+          </div>
+        </form>
+
+        <!-- ===== Coordinates ===== -->
+        <section class="card mb-4" aria-labelledby="coords-title">
+          <h2 id="coords-title" class="card-title">Verified coordinates</h2>
+          <div id="coords-alert" hidden></div>
+          <p class="hint">Only verified coordinates are used for distance search. Kerala only (latitude 8.0&ndash;13.0, longitude 74.5&ndash;77.5).</p>
+          <div class="table-wrap" tabindex="0" role="region" aria-labelledby="coords-title">
+            <table class="data">
+              <thead>
+                <tr><th scope="col">Location</th><th scope="col">Coordinates</th><th scope="col">Source</th><th scope="col">Actions</th></tr>
+              </thead>
+              <tbody id="coords-body"></tbody>
+            </table>
+          </div>
+
+          <form id="coords-form" novalidate hidden aria-labelledby="coords-form-title">
+            <h3 id="coords-form-title"></h3>
+            <div class="field-row">
+              <div class="field">
+                <label for="lat">Latitude<span class="required-mark" aria-hidden="true">*</span></label>
+                <input type="number" id="lat" name="lat" data-field="coordinates.lat" step="0.000001" min="8" max="13" inputmode="decimal">
+              </div>
+              <div class="field">
+                <label for="lng">Longitude<span class="required-mark" aria-hidden="true">*</span></label>
+                <input type="number" id="lng" name="lng" data-field="coordinates.lng" step="0.000001" min="74.5" max="77.5" inputmode="decimal">
+              </div>
+            </div>
+            <div class="field">
+              <label for="source">How were they verified?<span class="required-mark" aria-hidden="true">*</span></label>
+              <input type="text" id="source" name="source" maxlength="100" placeholder="For example: confirmed by phone with donor">
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn" id="coords-btn">Save coordinates</button>
+              <button type="button" class="btn btn-link" id="coords-cancel">Cancel</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- ===== Donations ===== -->
+        <section class="card" aria-labelledby="donations-title">
+          <h2 id="donations-title" class="card-title">Donations</h2>
+          <div id="donations-alert" hidden></div>
+          <div id="donations-empty" class="empty-state" hidden>No donations recorded.</div>
+          <div class="table-wrap" id="donations-wrap" tabindex="0" role="region" aria-labelledby="donations-title">
+            <table class="data">
+              <thead>
+                <tr><th scope="col">Date</th><th scope="col">Recorded by</th><th scope="col">Hidden until</th><th scope="col">Status</th><th scope="col">Actions</th></tr>
+              </thead>
+              <tbody id="donations-body"></tbody>
+            </table>
+          </div>
+
+          <form id="donation-edit-form" novalidate hidden aria-labelledby="donation-edit-title">
+            <h3 id="donation-edit-title"></h3>
+            <div class="field" id="edit-date-field">
+              <label for="edit_date">Correct date<span class="required-mark" aria-hidden="true">*</span></label>
+              <input type="date" id="edit_date" name="donation_date" class="input-short">
+            </div>
+            <div class="field">
+              <label for="edit_reason">Reason<span class="required-mark" aria-hidden="true">*</span></label>
+              <textarea id="edit_reason" name="reason" rows="2" maxlength="300"></textarea>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn" id="edit-btn">Save</button>
+              <button type="button" class="btn btn-link" id="edit-cancel">Cancel</button>
+            </div>
+          </form>
+
+          <form id="donation-record-form" class="mt-6" novalidate aria-labelledby="record-title">
+            <h3 id="record-title">Record a donation</h3>
+            <div class="field">
+              <label for="record_date">Donation date<span class="required-mark" aria-hidden="true">*</span></label>
+              <input type="date" id="record_date" name="donation_date" class="input-short">
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-secondary" id="record-btn">Record donation</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- ===== Permanent deletion (Change 003; Req 17.9) ===== -->
+        <form id="delete-form" class="card mt-6" novalidate aria-labelledby="delete-title">
+          <h2 id="delete-title" class="card-title">Delete donor permanently</h2>
+          <div id="delete-alert" hidden></div>
+          <p><strong>This cannot be undone.</strong> The donor's profile, PIN, areas and donation history are erased, and they are signed out at once. The same mobile number can then register again as a new donor.</p>
+          <p class="hint">The audit log keeps a record that the donor was deleted, with your reason. Backups keep the data for up to 35 days. To hide a donor without erasing them, use Suspend instead.</p>
+          <div class="field">
+            <label for="delete_reason">Reason<span class="required-mark" aria-hidden="true">*</span></label>
+            <span class="hint" id="delete-reason-hint">3 to 300 characters. Stored in the audit log.</span>
+            <textarea id="delete_reason" name="reason" data-field="reason" rows="2" maxlength="300" aria-describedby="delete-reason-hint"></textarea>
+          </div>
+          <div class="field">
+            <label for="delete_confirm">Type DELETE to confirm<span class="required-mark" aria-hidden="true">*</span></label>
+            <input type="text" id="delete_confirm" name="confirm" data-field="confirm" class="input-short" maxlength="20"
+                   autocomplete="off" autocapitalize="characters" spellcheck="false">
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-danger" id="delete-btn" disabled>Delete permanently</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p class="text-muted mb-0">Kerala Blood Donation Community - administration</p>
+    </div>
+  </footer>
+</body>
+</html>

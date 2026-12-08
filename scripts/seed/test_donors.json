@@ -1,0 +1,60 @@
+{
+  "_notice": "DEVELOPMENT TEST DATA ONLY. Fictitious names and addresses. The mobile numbers are placeholders in a valid Indian format and are shown in dev search results only. All test donors share the dev-only PIN below so their records can be opened with Edit my details. Never load into prod.",
+  "privacy_notice_version": "dev-placeholder",
+  "dev_pin": "2580",
+  "donors": [
+    {
+      "mobile": "+919000000001",
+      "full_name": "Test Donor One",
+      "address": "Test House 1, Sample Road",
+      "pin_code": "682030",
+      "district_id": "ekm", "taluk_id": "ekm-kny", "local_body_id": "ekm-lb-tkk",
+      "blood_group": "O_POS",
+      "availability": "available",
+      "listing_consent": true, "contact_consent": true,
+      "willingness_locations": [
+        { "district_id": "ekm", "taluk_id": "ekm-kny", "local_body_id": "ekm-lb-tkk", "town_id": "ekm-town-kakkanad" },
+        { "district_id": "ekm", "taluk_id": "ekm-koc", "local_body_id": "ekm-lb-kochi", "town_id": null }
+      ]
+    },
+    {
+      "mobile": "+919000000002",
+      "full_name": "Test Donor Two",
+      "address": "Test House 2, Sample Road",
+      "pin_code": "682024",
+      "district_id": "ekm", "taluk_id": "ekm-koc", "local_body_id": "ekm-lb-kochi",
+      "blood_group": "O_POS",
+      "availability": "available",
+      "listing_consent": true, "contact_consent": false,
+      "willingness_locations": [
+        { "district_id": "ekm", "taluk_id": "ekm-koc", "local_body_id": "ekm-lb-kochi", "town_id": "ekm-town-edappally" }
+      ]
+    },
+    {
+      "mobile": "+919000000003",
+      "full_name": "Test Donor Three",
+      "address": "Test House 3, Sample Road",
+      "pin_code": "695001",
+      "district_id": "tvm", "taluk_id": "tvm-tvm", "local_body_id": "tvm-lb-corp",
+      "blood_group": "B_NEG",
+      "availability": "available",
+      "listing_consent": true, "contact_consent": true,
+      "willingness_locations": [
+        { "district_id": "tvm", "taluk_id": "tvm-tvm", "local_body_id": "tvm-lb-corp", "town_id": "tvm-town-pattom" }
+      ]
+    },
+    {
+      "mobile": "+919000000004",
+      "full_name": "Test Donor Four",
+      "address": "Test House 4, Sample Road",
+      "pin_code": "673001",
+      "district_id": "kkd", "taluk_id": "kkd-kkd", "local_body_id": "kkd-lb-corp",
+      "blood_group": "A_POS",
+      "availability": "unavailable",
+      "listing_consent": true, "contact_consent": true,
+      "willingness_locations": [
+        { "district_id": "kkd", "taluk_id": "kkd-kkd", "local_body_id": "kkd-lb-corp", "town_id": null }
+      ]
+    }
+  ]
+}

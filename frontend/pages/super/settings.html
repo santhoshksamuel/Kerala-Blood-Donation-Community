@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Platform settings - KBDC Admin</title>
+  <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/forms.css">
+  <link rel="stylesheet" href="/css/home.css">
+  <script src="/js/config.js"></script>
+  <script type="module" src="/js/pages/super-settings.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="/pages/admin/index.html">
+        <img src="/assets/logo.svg" alt="" width="36" height="36">
+        <span>KBDC Admin</span>
+      </a>
+      <button class="nav-toggle" type="button">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Admin">
+        <ul>
+          <li><a href="/pages/admin/index.html">Admin home</a></li>
+          <li><a href="/pages/admin/donors.html">Donors</a></li>
+          <li><a href="/pages/admin/centres.html">Centres</a></li>
+          <li><a href="/pages/admin/reference.html">Reference data</a></li>
+          <li><a href="/pages/admin/audit.html">Audit log</a></li>
+          <li data-role="super_admin"><a href="/pages/super/settings.html">Settings</a></li>
+          <li><a href="/index.html">Public site</a></li>
+          <li data-auth="signed-in"><button type="button" data-action="logout">Sign out</button></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="home-main">
+    <section class="page-banner" aria-labelledby="page-title">
+      <div class="container">
+        <h1 id="page-title">Platform settings</h1>
+        <p>Values must stay within the approved bounds shown next to each setting. Changes apply within about a minute.</p>
+      </div>
+    </section>
+
+    <div class="container medium info-body">
+      <div id="page-alert" hidden></div>
+      <div id="loading"><p class="loading" role="status">Loading settings...</p></div>
+      <p id="last-updated" class="text-muted" hidden></p>
+
+      <form id="settings-form" novalidate hidden>
+        <div id="groups"></div>
+        <div class="form-actions">
+          <button type="submit" class="btn" id="save-btn">Save settings</button>
+          <button type="button" class="btn btn-link" id="reset-btn">Undo my changes</button>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p class="text-muted mb-0">Kerala Blood Donation Community - administration</p>
+    </div>
+  </footer>
+</body>
+</html>

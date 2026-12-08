@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Blood centres - Kerala Blood Donation Community</title>
+  <meta name="description" content="Verified and authorised blood centres in Kerala, with phone numbers and directions.">
+  <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/forms.css">
+  <link rel="stylesheet" href="/css/home.css">
+  <script src="/js/config.js"></script>
+  <script type="module" src="/js/pages/centres.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="/index.html">
+        <img src="/assets/logo.svg" alt="" width="36" height="36">
+        <span>Kerala Blood Donation Community</span>
+        <img class="brand-partner" src="/assets/koottayma-kizhoor.jpg" alt="Koottayma Kizhoor" width="82" height="80">
+      </a>
+      <button class="nav-toggle" type="button">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="/index.html">Home</a></li>
+          <li><a href="/pages/search.html">Search donors</a></li>
+          <li><a href="/pages/centres.html">Blood centres</a></li>
+          <li data-auth="signed-out"><a href="/pages/login.html">Edit my details</a></li>
+          <li data-role="donor"><a href="/pages/dashboard.html">My dashboard</a></li>
+          <li data-role="staff"><a href="/pages/admin/index.html">Admin</a></li>
+          <li data-auth="signed-in"><button type="button" data-action="logout">Sign out</button></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="home-main">
+    <section class="page-banner" aria-labelledby="page-title">
+      <div class="container">
+        <h1 id="page-title">Blood centres</h1>
+        <p>Find a blood centre near you. Call before you go to check opening hours and stock.</p>
+      </div>
+    </section>
+
+    <div class="container info-body">
+      <div id="page-alert" hidden></div>
+
+      <form id="filter-form" class="card" novalidate aria-labelledby="filter-title">
+        <h2 id="filter-title" class="card-title">Filter by area</h2>
+        <div class="field-row">
+          <div class="field">
+            <label for="district_id">District</label>
+            <select id="district_id" name="district_id"></select>
+          </div>
+          <div class="field">
+            <label for="taluk_id">Taluk</label>
+            <select id="taluk_id" name="taluk_id"></select>
+          </div>
+          <div class="field">
+            <label for="local_body_id">Local body</label>
+            <select id="local_body_id" name="local_body_id"></select>
+          </div>
+          <div class="field">
+            <label for="town_id">Town (for distance search)</label>
+            <select id="town_id" name="town_id"></select>
+          </div>
+        </div>
+
+        <fieldset>
+          <legend>Distance</legend>
+          <div class="choice-group" role="radiogroup" aria-label="Distance">
+            <div class="check"><input type="radio" id="km-any" name="km" value="" data-field="radius_km" checked><label for="km-any">Any distance</label></div>
+            <div class="check"><input type="radio" id="km-20" name="km" value="20"><label for="km-20">20 km</label></div>
+            <div class="check"><input type="radio" id="km-30" name="km" value="30"><label for="km-30">30 km</label></div>
+            <div class="check"><input type="radio" id="km-50" name="km" value="50"><label for="km-50">50 km</label></div>
+            <div class="check"><input type="radio" id="km-100" name="km" value="100"><label for="km-100">100 km</label></div>
+          </div>
+          <span class="hint">A distance search needs a town. Distances are approximate.</span>
+        </fieldset>
+
+        <div class="form-actions">
+          <button type="submit" class="btn" id="filter-btn">Show centres</button>
+          <button type="button" class="btn btn-link" id="reset-btn">Clear filters</button>
+        </div>
+      </form>
+
+      <section class="mt-6" aria-labelledby="results-title">
+        <div class="cluster cluster-between">
+          <h2 id="results-title" class="mb-0">Centres</h2>
+          <p id="results-count" class="text-muted mb-0" aria-live="polite"></p>
+        </div>
+        <p class="alert alert-info mt-4" id="verified-note">Only verified/authorised centres are shown.</p>
+        <div id="notices"></div>
+        <div id="loading"><p class="loading" role="status">Loading centres...</p></div>
+        <div id="results-empty" class="empty-state" hidden></div>
+        <ul class="grid grid-2 card-list" id="results" aria-labelledby="results-title"></ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <nav aria-label="Information">
+        <ul>
+          <li><a href="/pages/how-it-works.html">How it works</a></li>
+          <li><a href="/pages/donor-guidance.html">Donor guidance</a></li>
+          <li><a href="/pages/privacy.html">Privacy</a></li>
+          <li><a href="/pages/contact.html">Contact</a></li>
+        </ul>
+      </nav>
+      <p class="text-muted mb-0">Kerala Blood Donation Community</p>
+    </div>
+  </footer>
+</body>
+</html>

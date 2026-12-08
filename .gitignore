@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# AWS SAM build output and local overrides
+.aws-sam/
+samconfig.local.toml
+# Backup written by scripts/deploy.ps1 when it sets AllowedOrigin
+infrastructure/parameters/*.toml.bak
+
+# Local environment files (never commit secrets)
+.env
+.env.*
+
+# Generated frontend config and build output
+frontend/js/config.js
+dist/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My profile - Kerala Blood Donation Community</title>
+  <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/forms.css">
+  <link rel="stylesheet" href="/css/home.css">
+  <script src="/js/config.js"></script>
+  <script type="module" src="/js/pages/profile.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="/index.html">
+        <img src="/assets/logo.svg" alt="" width="36" height="36">
+        <span>Kerala Blood Donation Community</span>
+        <img class="brand-partner" src="/assets/koottayma-kizhoor.jpg" alt="Koottayma Kizhoor" width="82" height="80">
+      </a>
+      <button class="nav-toggle" type="button">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="/index.html">Home</a></li>
+          <li><a href="/pages/search.html">Search donors</a></li>
+          <li><a href="/pages/centres.html">Blood centres</a></li>
+          <li data-auth="signed-out"><a href="/pages/login.html">Edit my details</a></li>
+          <li data-role="donor"><a href="/pages/dashboard.html">My dashboard</a></li>
+          <li data-role="staff"><a href="/pages/admin/index.html">Admin</a></li>
+          <li data-auth="signed-in"><button type="button" data-action="logout">Sign out</button></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="home-main">
+    <section class="page-banner" aria-labelledby="page-title">
+      <div class="container">
+        <h1 id="page-title">My profile</h1>
+        <p>Keep your details up to date. Each section is saved separately.</p>
+      </div>
+    </section>
+
+    <div class="container medium info-body">
+      <p class="mt-0"><a href="/pages/dashboard.html">&larr; Back to my dashboard</a></p>
+      <div id="page-alert" hidden></div>
+      <div id="loading"><p class="loading" role="status">Loading your profile...</p></div>
+
+      <div id="profile" hidden>
+
+        <!-- ===== Availability and consent ===== -->
+        <form id="status-form" class="card mb-4" novalidate aria-labelledby="status-title">
+          <h2 id="status-title" class="card-title">Availability and consent</h2>
+          <p id="listing-summary" class="text-muted"></p>
+          <div id="status-alert" hidden></div>
+
+          <fieldset>
+            <legend>Are you available to donate?</legend>
+            <div class="choice-group">
+              <div class="check">
+                <input type="radio" id="availability-available" name="availability" value="available" data-field="availability">
+                <label for="availability-available">Available</label>
+              </div>
+              <div class="check">
+                <input type="radio" id="availability-unavailable" name="availability" value="unavailable">
+                <label for="availability-unavailable">Not available for now</label>
+              </div>
+            </div>
+          </fieldset>
+
+          <div class="consent">
+            <div class="check">
+              <input type="checkbox" id="listing_consent" name="listing_consent">
+              <label for="listing_consent">I agree to be <strong>listed</strong> in donor search results for the areas I have chosen.</label>
+            </div>
+          </div>
+          <div class="consent">
+            <div class="check">
+              <input type="checkbox" id="contact_consent" name="contact_consent">
+              <label for="contact_consent">I agree that my name and <strong>mobile number are shown publicly</strong> to anyone who searches for donors, so that people who need blood can call me.</label>
+            </div>
+          </div>
+          <p class="hint">Unticking either box removes you from search straight away.</p>
+
+          <div class="form-actions">
+            <button type="submit" class="btn" id="status-btn">Save availability and consent</button>
+          </div>
+        </form>
+
+        <!-- ===== Personal details ===== -->
+        <form id="details-form" class="card mb-4" novalidate aria-labelledby="details-title">
+          <h2 id="details-title" class="card-title">Your details</h2>
+          <div id="details-alert" hidden></div>
+
+          <div class="field">
+            <label for="mobile">Mobile number</label>
+            <span class="hint" id="mobile-hint">Your sign-in number. It cannot be changed here.</span>
+            <input type="tel" id="mobile" readonly aria-describedby="mobile-hint">
+          </div>
+          <div class="field">
+            <label for="full_name">Full name<span class="required-mark" aria-hidden="true">*</span></label>
+            <input type="text" id="full_name" name="full_name" autocomplete="name" maxlength="100" required>
+          </div>
+          <div class="field">
+            <label for="blood_group">Blood group<span class="required-mark" aria-hidden="true">*</span></label>
+            <select id="blood_group" name="blood_group" class="input-short" required></select>
+          </div>
+          <div class="field">
+            <label for="address">Address<span class="required-mark" aria-hidden="true">*</span></label>
+            <span class="hint" id="address-hint">Changing your address or area means administrators must verify your location again.</span>
+            <textarea id="address" name="address" autocomplete="street-address" maxlength="300" rows="3" required aria-describedby="address-hint"></textarea>
+          </div>
+          <div class="field-row field-row-3">
+            <div class="field">
+              <label for="district_id">District<span class="required-mark" aria-hidden="true">*</span></label>
+              <select id="district_id" name="district_id" required></select>
+            </div>
+            <div class="field">
+              <label for="taluk_id">Taluk<span class="required-mark" aria-hidden="true">*</span></label>
+              <select id="taluk_id" name="taluk_id" required></select>
+            </div>
+            <div class="field">
+              <label for="local_body_id">Local body (optional)</label>
+              <select id="local_body_id" name="local_body_id"></select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="pin_code">PIN code<span class="required-mark" aria-hidden="true">*</span></label>
+            <input type="text" id="pin_code" name="pin_code" class="input-short" inputmode="numeric"
+                   autocomplete="postal-code" maxlength="6" pattern="[1-9][0-9]{5}" required>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn" id="details-btn">Save details</button>
+          </div>
+        </form>
+
+        <!-- ===== Willingness areas ===== -->
+        <form id="areas-form" class="card mb-4" novalidate aria-labelledby="areas-title">
+          <h2 id="areas-title" class="card-title">Areas where you are willing to donate</h2>
+          <div id="areas-alert" hidden></div>
+          <p class="hint">Keep at least one area. Changes take effect when you save.</p>
+
+          <ul class="chip-list" id="area-chips" aria-label="Your areas" aria-live="polite"></ul>
+          <p class="text-muted text-small" id="no-areas" hidden>No areas in your list.</p>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="w_district">District</label>
+              <select id="w_district" data-field="locations"></select>
+            </div>
+            <div class="field">
+              <label for="w_taluk">Taluk</label>
+              <select id="w_taluk"></select>
+            </div>
+            <div class="field">
+              <label for="w_local_body">Local body (optional)</label>
+              <select id="w_local_body"></select>
+            </div>
+            <div class="field">
+              <label for="w_town">Town or area (optional)</label>
+              <select id="w_town"></select>
+            </div>
+          </div>
+          <div class="cluster">
+            <button type="button" class="btn btn-secondary" id="add-area">Add this area</button>
+          </div>
+          <p id="area-status" class="inline-status" aria-live="polite"></p>
+          <p id="areas-unsaved" class="inline-status text-strong" hidden>You have unsaved changes to your areas.</p>
+
+          <div class="form-actions">
+            <button type="submit" class="btn" id="areas-btn">Save areas</button>
+          </div>
+        </form>
+
+        <!-- ===== Questionnaire ===== -->
+        <form id="questionnaire-form" class="card mb-4" novalidate aria-labelledby="q-title" hidden>
+          <h2 id="q-title" class="card-title">Health questionnaire</h2>
+          <div id="q-alert" hidden></div>
+          <p id="q-changed" class="alert alert-info" hidden>The questionnaire has been updated. Please answer the questions again.</p>
+          <div id="questions"></div>
+          <p class="disclaimer">
+            This platform does not guarantee donor availability or medical eligibility. Final screening
+            is performed by authorised medical staff at the blood centre.
+          </p>
+          <div class="form-actions">
+            <button type="submit" class="btn" id="q-btn">Save answers</button>
+          </div>
+        </form>
+
+        <!-- ===== Deactivate ===== -->
+        <form id="deactivate-form" class="card" novalidate aria-labelledby="deactivate-title">
+          <h2 id="deactivate-title" class="card-title">Deactivate my account</h2>
+          <div id="deactivate-alert" hidden></div>
+          <p>
+            You will be removed from donor search immediately and signed out on all devices.
+            Your record is kept as required by the retention policy. You cannot reactivate the account yourself from this site.
+          </p>
+          <div class="check">
+            <input type="checkbox" id="confirm" name="confirm">
+            <label for="confirm">I understand and want to deactivate my donor account.</label>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-danger" id="deactivate-btn">Deactivate account</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <nav aria-label="Information">
+        <ul>
+          <li><a href="/pages/how-it-works.html">How it works</a></li>
+          <li><a href="/pages/donor-guidance.html">Donor guidance</a></li>
+          <li><a href="/pages/privacy.html">Privacy</a></li>
+          <li><a href="/pages/contact.html">Contact</a></li>
+        </ul>
+      </nav>
+      <p class="text-muted mb-0">Kerala Blood Donation Community</p>
+    </div>
+  </footer>
+</body>
+</html>

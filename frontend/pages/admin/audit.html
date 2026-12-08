@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Audit log - KBDC Admin</title>
+  <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/forms.css">
+  <link rel="stylesheet" href="/css/home.css">
+  <script src="/js/config.js"></script>
+  <script type="module" src="/js/pages/admin-audit.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="/pages/admin/index.html">
+        <img src="/assets/logo.svg" alt="" width="36" height="36">
+        <span>KBDC Admin</span>
+      </a>
+      <button class="nav-toggle" type="button">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Admin">
+        <ul>
+          <li><a href="/pages/admin/index.html">Admin home</a></li>
+          <li><a href="/pages/admin/donors.html">Donors</a></li>
+          <li><a href="/pages/admin/centres.html">Centres</a></li>
+          <li><a href="/pages/admin/reference.html">Reference data</a></li>
+          <li><a href="/pages/admin/audit.html">Audit log</a></li>
+          <li data-role="super_admin"><a href="/pages/super/settings.html">Settings</a></li>
+          <li><a href="/index.html">Public site</a></li>
+          <li data-auth="signed-in"><button type="button" data-action="logout">Sign out</button></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="home-main">
+    <section class="page-banner" aria-labelledby="page-title">
+      <div class="container">
+        <h1 id="page-title">Audit log</h1>
+        <p>Recorded actions, newest first. Times are shown in IST.</p>
+      </div>
+    </section>
+
+    <div class="container info-body">
+      <div id="page-alert" hidden></div>
+
+      <form id="filter-form" class="card" novalidate aria-labelledby="filter-title">
+        <h2 id="filter-title" class="card-title">Filter</h2>
+        <fieldset>
+          <legend>Find events by</legend>
+          <div class="choice-group">
+            <div class="check"><input type="radio" id="by-day" name="by" value="day" checked><label for="by-day">Day</label></div>
+            <div class="check"><input type="radio" id="by-target" name="by" value="target"><label for="by-target">Target</label></div>
+            <div class="check"><input type="radio" id="by-actor" name="by" value="actor"><label for="by-actor">Actor</label></div>
+          </div>
+        </fieldset>
+        <div class="field-row">
+          <div class="field" id="day-field">
+            <label for="day">Day (IST)</label>
+            <input type="date" id="day" name="day" class="input-short">
+          </div>
+          <div class="field" id="target-field" hidden>
+            <label for="target">Target</label>
+            <span class="hint" id="target-hint">TYPE#id, for example DONOR#&lt;donor id&gt; or CENTRE#&lt;centre id&gt;.</span>
+            <input type="text" id="target" name="target" maxlength="160" autocomplete="off" aria-describedby="target-hint">
+          </div>
+          <div class="field" id="actor-field" hidden>
+            <label for="actor">Actor ID</label>
+            <input type="text" id="actor" name="actor" maxlength="128" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="category">Category</label>
+            <select id="category" name="category"></select>
+          </div>
+          <div class="field">
+            <label for="limit">Events per page</label>
+            <select id="limit" name="limit">
+              <option value="25">25</option>
+              <option value="50" selected>50</option>
+              <option value="100">100</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn" id="filter-btn">Show events</button>
+        </div>
+      </form>
+
+      <section id="results" class="mt-6" aria-labelledby="results-title" hidden>
+        <h2 id="results-title">Events</h2>
+        <div id="results-empty" class="empty-state" hidden>No events match this filter.</div>
+        <div class="table-wrap" id="results-wrap" tabindex="0" role="region" aria-labelledby="results-title">
+          <table class="data">
+            <thead>
+              <tr>
+                <th scope="col">Time (IST)</th>
+                <th scope="col">Actor</th>
+                <th scope="col">Action</th>
+                <th scope="col">Category</th>
+                <th scope="col">Target</th>
+                <th scope="col">Outcome</th>
+                <th scope="col">Details</th>
+              </tr>
+            </thead>
+            <tbody id="results-body"></tbody>
+          </table>
+        </div>
+        <div class="pagination">
+          <p id="results-count" class="text-muted mb-0" aria-live="polite"></p>
+          <button type="button" class="btn btn-secondary" id="more-btn" hidden>Next page</button>
+        </div>
+        <p class="text-small text-muted">A page can hold fewer events than requested when some are filtered by category; use Next page while it is shown.</p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p class="text-muted mb-0">Kerala Blood Donation Community - administration</p>
+    </div>
+  </footer>
+</body>
+</html>

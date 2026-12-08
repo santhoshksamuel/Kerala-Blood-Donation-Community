@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How it works - Kerala Blood Donation Community</title>
+  <meta name="description" content="How the service connects people who need blood with voluntary donors.">
+  <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/forms.css">
+  <link rel="stylesheet" href="/css/home.css">
+  <script src="/js/config.js"></script>
+  <script type="module" src="/js/pages/static.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="/index.html">
+        <img src="/assets/logo.svg" alt="" width="36" height="36">
+        <span>Kerala Blood Donation Community</span>
+        <img class="brand-partner" src="/assets/koottayma-kizhoor.jpg" alt="Koottayma Kizhoor" width="82" height="80">
+      </a>
+      <button class="nav-toggle" type="button">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="/index.html">Home</a></li>
+          <li><a href="/pages/search.html">Search donors</a></li>
+          <li><a href="/pages/centres.html">Blood centres</a></li>
+          <li data-auth="signed-out"><a href="/pages/login.html">Edit my details</a></li>
+          <li data-role="donor"><a href="/pages/dashboard.html">My dashboard</a></li>
+          <li data-role="staff"><a href="/pages/admin/index.html">Admin</a></li>
+          <li data-auth="signed-in"><button type="button" data-action="logout">Sign out</button></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="home-main">
+    <section class="page-banner" aria-labelledby="page-title">
+      <div class="container">
+        <h1 id="page-title">How it works</h1>
+        <p>Simple steps for people who need blood and for voluntary donors.</p>
+      </div>
+    </section>
+
+    <div class="container medium info-body">
+      <p class="placeholder-notice" role="note">
+        Draft content. The final text for this page is pending business approval (OD-16).
+      </p>
+      <h2>If you need blood</h2>
+      <ol class="steps">
+        <li class="step">
+          <h3>Choose blood group and area</h3>
+          <p>Select the blood group and the district where blood is needed. Narrow it down by taluk, local body or town, or search within a distance of a town.</p>
+        </li>
+        <li class="step">
+          <h3>See matching donors</h3>
+          <p>Donors who agreed to be listed and contacted are shown straight away. No sign-in or verification is needed.</p>
+        </li>
+        <li class="step">
+          <h3>Call a donor</h3>
+          <p>Matching donors are listed with their phone numbers. Tap a number to call. Closer and more specific matches are shown first.</p>
+        </li>
+      </ol>
+      <h2>If you want to donate</h2>
+      <ol class="steps">
+        <li class="step">
+          <h3>Register with your mobile and a PIN</h3>
+          <p>Enter your mobile number and choose a 4 to 6 digit PIN. To change your details later, use "Edit my details" with the same number and PIN.</p>
+        </li>
+        <li class="step">
+          <h3>Complete your profile</h3>
+          <p>Add your name, address, blood group and a short health questionnaire, and choose the areas where you are willing to donate.</p>
+        </li>
+        <li class="step">
+          <h3>Stay in control</h3>
+          <p>Change your availability, pause your listing, or withdraw consent at any time from your profile.</p>
+        </li>
+      </ol>
+      <h2>How we protect donors</h2>
+      <ul class="checklist">
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>
+          <span><strong>Your choice to be listed</strong>Your name and number are shown only if you agree to be listed and contacted. Search is open to everyone, so anyone can see listed numbers.</span>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>
+          <span><strong>Only what is needed</strong>Search shows the name, phone number and matched area only. Your address, PIN code and health answers are never shown.</span>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>
+          <span><strong>Rest after donating</strong>When a donation is reported, the donor is hidden from search until their recovery period ends.</span>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>
+          <span><strong>Your consent decides</strong>Donors are listed and contacted only if they have given both consents, and can withdraw them at any time.</span>
+        </li>
+      </ul>
+      <p class="disclaimer">
+        This platform does not guarantee donor availability or medical eligibility. Final screening
+        is performed by authorised medical staff at the blood centre.
+      </p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <nav aria-label="Information">
+        <ul>
+          <li><a href="/pages/how-it-works.html">How it works</a></li>
+          <li><a href="/pages/donor-guidance.html">Donor guidance</a></li>
+          <li><a href="/pages/privacy.html">Privacy</a></li>
+          <li><a href="/pages/contact.html">Contact</a></li>
+        </ul>
+      </nav>
+      <p class="text-muted mb-0">Kerala Blood Donation Community</p>
+    </div>
+  </footer>
+</body>
+</html>

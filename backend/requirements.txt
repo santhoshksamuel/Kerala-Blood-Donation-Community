@@ -1,0 +1,3 @@
+# No third-party runtime dependencies (design DD-08).
+# boto3 is provided by the AWS Lambda Python runtime.
+# Keep this file so `sam build` has a requirements file to process.

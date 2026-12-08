@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reference data - KBDC Admin</title>
+  <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/forms.css">
+  <link rel="stylesheet" href="/css/home.css">
+  <script src="/js/config.js"></script>
+  <script type="module" src="/js/pages/admin-reference.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="/pages/admin/index.html">
+        <img src="/assets/logo.svg" alt="" width="36" height="36">
+        <span>KBDC Admin</span>
+      </a>
+      <button class="nav-toggle" type="button">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Admin">
+        <ul>
+          <li><a href="/pages/admin/index.html">Admin home</a></li>
+          <li><a href="/pages/admin/donors.html">Donors</a></li>
+          <li><a href="/pages/admin/centres.html">Centres</a></li>
+          <li><a href="/pages/admin/reference.html">Reference data</a></li>
+          <li><a href="/pages/admin/audit.html">Audit log</a></li>
+          <li data-role="super_admin"><a href="/pages/super/settings.html">Settings</a></li>
+          <li><a href="/index.html">Public site</a></li>
+          <li data-auth="signed-in"><button type="button" data-action="logout">Sign out</button></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="home-main">
+    <section class="page-banner" aria-labelledby="page-title">
+      <div class="container">
+        <h1 id="page-title">Reference data</h1>
+        <p>Items are never deleted. Deactivate an item to hide it from new selections; existing records keep it.</p>
+      </div>
+    </section>
+
+    <div class="container info-body">
+      <div id="page-alert" hidden></div>
+
+      <form id="type-form" class="card" novalidate aria-labelledby="type-title">
+        <h2 id="type-title" class="card-title">Choose what to manage</h2>
+        <div class="field-row field-row-3">
+          <div class="field">
+            <label for="ref_type">Type</label>
+            <select id="ref_type" name="ref_type">
+              <option value="districts">Districts</option>
+              <option value="taluks">Taluks</option>
+              <option value="local-bodies">Local bodies</option>
+              <option value="towns">Towns and areas</option>
+              <option value="pin-mappings">PIN code mappings</option>
+              <option value="blood-groups">Blood groups</option>
+              <option value="questionnaire">Questionnaire versions</option>
+            </select>
+          </div>
+          <div class="field" id="p-district-field" hidden>
+            <label for="p_district">District</label>
+            <select id="p_district" name="district_id" data-field="district_id"></select>
+          </div>
+          <div class="field" id="p-taluk-field" hidden>
+            <label for="p_taluk">Taluk</label>
+            <select id="p_taluk"></select>
+          </div>
+          <div class="field" id="p-local-body-field" hidden>
+            <label for="p_local_body">Local body</label>
+            <select id="p_local_body" name="local_body_id" data-field="local_body_id"></select>
+          </div>
+          <div class="field" id="p-pin-field" hidden>
+            <label for="p_pin">PIN code</label>
+            <input type="text" id="p_pin" name="pin_code" data-field="pin_code" inputmode="numeric" maxlength="6">
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-secondary" id="show-btn">Show items</button>
+          <button type="button" class="btn" id="add-btn">Add item</button>
+        </div>
+      </form>
+
+      <!-- Create / edit form; fields are built for the chosen type. -->
+      <form id="item-form" class="card mt-4" novalidate aria-labelledby="item-title" hidden>
+        <h2 id="item-title" class="card-title">Add item</h2>
+        <div id="item-alert" hidden></div>
+        <div id="item-fields"></div>
+        <div class="form-actions">
+          <button type="submit" class="btn" id="save-btn">Save</button>
+          <button type="button" class="btn btn-link" id="cancel-btn">Cancel</button>
+        </div>
+      </form>
+
+      <section class="mt-6" aria-labelledby="list-title">
+        <h2 id="list-title">Items</h2>
+        <div id="list-empty" class="empty-state" hidden>Nothing to show. Choose a type (and parent) and select Show items.</div>
+        <div class="table-wrap" id="list-wrap" tabindex="0" role="region" aria-labelledby="list-title" hidden>
+          <table class="data">
+            <thead>
+              <tr><th scope="col">ID</th><th scope="col">Name</th><th scope="col">Details</th><th scope="col">Status</th><th scope="col">Actions</th></tr>
+            </thead>
+            <tbody id="list-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p class="text-muted mb-0">Kerala Blood Donation Community - administration</p>
+    </div>
+  </footer>
+</body>
+</html>

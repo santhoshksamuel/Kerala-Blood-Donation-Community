@@ -1,0 +1,34 @@
+# SAM CLI configuration for the dev environment.
+# Run SAM commands from the infrastructure/ directory, for example:
+#   sam validate --config-file parameters/dev.toml
+#   sam build    --config-file parameters/dev.toml
+#   sam deploy   --config-file parameters/dev.toml   (only with explicit approval)
+# Region is fixed to ap-south-1. The template also refuses any other region.
+version = 0.1
+
+[default.global.parameters]
+stack_name = "kbdc-dev"
+region = "ap-south-1"
+
+[default.validate.parameters]
+template_file = "template.yaml"
+lint = true
+
+[default.build.parameters]
+template_file = "template.yaml"
+cached = true
+parallel = true
+
+[default.deploy.parameters]
+# sam deploy uses the built template in .aws-sam/build after sam build.
+capabilities = "CAPABILITY_IAM CAPABILITY_AUTO_EXPAND"
+confirm_changeset = true
+fail_on_empty_changeset = false
+# resolve_s3 lets SAM create/reuse its managed artifact bucket in ap-south-1.
+resolve_s3 = true
+s3_prefix = "kbdc-dev"
+# AllowedOrigin: replace the placeholder with the WebsiteUrl stack output
+# after the first deploy, then deploy again (CORS cannot reference the
+# distribution directly without a dependency cycle).
+parameter_overrides = "EnvName=\"dev\" AllowedOrigin=\"https://d12fentxk6otfi.cloudfront.net\" LogRetentionDays=\"14\" ApiThrottleRate=\"10\" ApiThrottleBurst=\"20\" AuthThrottleRate=\"2\" AuthThrottleBurst=\"5\" WafAuthRateLimit=\"100\" WafGlobalRateLimit=\"2000\""
+tags = "project=\"kbdc\" environment=\"dev\""

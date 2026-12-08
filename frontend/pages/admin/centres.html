@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Blood centres - KBDC Admin</title>
+  <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/forms.css">
+  <link rel="stylesheet" href="/css/home.css">
+  <script src="/js/config.js"></script>
+  <script type="module" src="/js/pages/admin-centres.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="/pages/admin/index.html">
+        <img src="/assets/logo.svg" alt="" width="36" height="36">
+        <span>KBDC Admin</span>
+      </a>
+      <button class="nav-toggle" type="button">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Admin">
+        <ul>
+          <li><a href="/pages/admin/index.html">Admin home</a></li>
+          <li><a href="/pages/admin/donors.html">Donors</a></li>
+          <li><a href="/pages/admin/centres.html">Centres</a></li>
+          <li><a href="/pages/admin/reference.html">Reference data</a></li>
+          <li><a href="/pages/admin/audit.html">Audit log</a></li>
+          <li data-role="super_admin"><a href="/pages/super/settings.html">Settings</a></li>
+          <li><a href="/index.html">Public site</a></li>
+          <li data-auth="signed-in"><button type="button" data-action="logout">Sign out</button></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="home-main">
+    <section class="page-banner" aria-labelledby="page-title">
+      <div class="container">
+        <h1 id="page-title">Blood centres</h1>
+        <p>New centres stay hidden from the public directory until they are verified with evidence.</p>
+      </div>
+    </section>
+
+    <div class="container info-body">
+      <div id="page-alert" hidden></div>
+
+      <!-- ===== Filters ===== -->
+      <form id="filter-form" class="card" novalidate aria-labelledby="filter-title">
+        <div class="cluster cluster-between">
+          <h2 id="filter-title" class="card-title mb-0">Centres by status</h2>
+          <button type="button" class="btn" id="add-btn">Add a centre</button>
+        </div>
+        <fieldset class="mt-4">
+          <legend>Status</legend>
+          <div class="choice-group">
+            <div class="check"><input type="radio" id="st-pending" name="status" value="pending" checked><label for="st-pending">Pending</label></div>
+            <div class="check"><input type="radio" id="st-verified" name="status" value="verified"><label for="st-verified">Verified</label></div>
+            <div class="check"><input type="radio" id="st-rejected" name="status" value="rejected"><label for="st-rejected">Rejected</label></div>
+            <div class="check"><input type="radio" id="st-revoked" name="status" value="revoked"><label for="st-revoked">Revoked</label></div>
+          </div>
+        </fieldset>
+        <div class="field-row field-row-3">
+          <div class="field">
+            <label for="f_district">District</label>
+            <select id="f_district" name="district_id"></select>
+          </div>
+          <div class="field">
+            <label for="f_taluk">Taluk</label>
+            <select id="f_taluk" name="taluk_id"></select>
+          </div>
+          <div class="field">
+            <label for="f_local_body">Local body</label>
+            <select id="f_local_body" name="local_body_id"></select>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-secondary" id="filter-btn">Show centres</button>
+        </div>
+      </form>
+
+      <!-- ===== Create / edit ===== -->
+      <form id="centre-form" class="card mt-4" novalidate aria-labelledby="form-title" hidden>
+        <h2 id="form-title" class="card-title">Add a centre</h2>
+        <div id="form-alert" hidden></div>
+
+        <div class="field">
+          <label for="name">Centre name<span class="required-mark" aria-hidden="true">*</span></label>
+          <input type="text" id="name" name="name" maxlength="200">
+        </div>
+        <div class="field">
+          <label for="address">Address<span class="required-mark" aria-hidden="true">*</span></label>
+          <textarea id="address" name="address" rows="2" maxlength="300"></textarea>
+        </div>
+        <div class="field-row field-row-3">
+          <div class="field">
+            <label for="district_id">District<span class="required-mark" aria-hidden="true">*</span></label>
+            <select id="district_id" name="district_id"></select>
+          </div>
+          <div class="field">
+            <label for="taluk_id">Taluk<span class="required-mark" aria-hidden="true">*</span></label>
+            <select id="taluk_id" name="taluk_id"></select>
+          </div>
+          <div class="field">
+            <label for="local_body_id">Local body (optional)</label>
+            <select id="local_body_id" name="local_body_id"></select>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="pin_code">PIN code<span class="required-mark" aria-hidden="true">*</span></label>
+            <input type="text" id="pin_code" name="pin_code" inputmode="numeric" maxlength="6">
+          </div>
+          <div class="field">
+            <label for="phone">Phone (optional)</label>
+            <span class="hint" id="phone-hint">Mobile, or landline with STD code, for example 0484 2000000. Leave empty if not known; the public page then says "Phone not listed".</span>
+            <input type="tel" id="phone" name="phone" maxlength="20" aria-describedby="phone-hint">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="ownership">Ownership (optional)</label>
+            <select id="ownership" name="ownership">
+              <option value="">Not stated</option>
+              <option value="government">Government</option>
+              <option value="private">Private</option>
+              <option value="co_operative">Co-operative</option>
+              <option value="defence">Defence</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="category">Type (optional)</label>
+            <select id="category" name="category">
+              <option value="">Not stated</option>
+              <option value="BB">Blood bank (BB)</option>
+              <option value="BCSU">Blood centre with component separation (BCSU)</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="category_note">Type note (optional)</label>
+          <span class="hint" id="category-note-hint">For example "Upgrading to a component separation unit". 3 to 200 characters.</span>
+          <input type="text" id="category_note" name="category_note" maxlength="200" aria-describedby="category-note-hint">
+        </div>
+        <div class="field">
+          <div class="check">
+            <input type="checkbox" id="naco_supported" name="naco_supported">
+            <label for="naco_supported">NACO supported</label>
+          </div>
+        </div>
+        <p class="hint" id="source-note" hidden></p>
+        <div class="field">
+          <label for="directions_url">Directions link (optional)</label>
+          <span class="hint" id="directions-hint">An https:// link on an approved maps site. Leave empty for none.</span>
+          <input type="url" id="directions_url" name="directions_url" maxlength="2048" aria-describedby="directions-hint">
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="lat">Latitude (optional)</label>
+            <input type="number" id="lat" name="lat" data-field="coords.lat" step="0.000001" min="8" max="13" inputmode="decimal">
+          </div>
+          <div class="field">
+            <label for="lng">Longitude (optional)</label>
+            <input type="number" id="lng" name="lng" data-field="coords.lng" step="0.000001" min="74.5" max="77.5" inputmode="decimal">
+          </div>
+        </div>
+        <p class="hint">Coordinates are used for distance search. Leave both empty to remove them.</p>
+
+        <!-- Status change (edit only) -->
+        <fieldset id="status-section" hidden>
+          <legend>Authorisation status</legend>
+          <p id="current-status"></p>
+          <div class="field">
+            <label for="authorisation_status">Change status to</label>
+            <select id="authorisation_status" name="authorisation_status" class="input-short"></select>
+          </div>
+          <div class="field" id="evidence-field" hidden>
+            <label for="evidence_reference">Evidence reference<span class="required-mark" aria-hidden="true">*</span></label>
+            <span class="hint" id="evidence-hint">For example the licence number or the letter that confirms the centre is authorised (AD-009).</span>
+            <input type="text" id="evidence_reference" name="evidence_reference" maxlength="300" aria-describedby="evidence-hint">
+          </div>
+        </fieldset>
+
+        <div class="form-actions">
+          <button type="submit" class="btn" id="save-btn">Save centre</button>
+          <button type="button" class="btn btn-link" id="cancel-btn">Cancel</button>
+        </div>
+      </form>
+
+      <!-- ===== List ===== -->
+      <section class="mt-6" aria-labelledby="list-title">
+        <h2 id="list-title">Pending centres</h2>
+        <div id="list-empty" class="empty-state" hidden>No centres with this status.</div>
+        <div class="table-wrap" id="list-wrap" tabindex="0" role="region" aria-labelledby="list-title">
+          <table class="data">
+            <thead>
+              <tr><th scope="col">Name</th><th scope="col">Area</th><th scope="col">Phone</th><th scope="col">Status</th><th scope="col">Evidence</th><th scope="col">Actions</th></tr>
+            </thead>
+            <tbody id="list-body"></tbody>
+          </table>
+        </div>
+        <div class="pagination">
+          <p id="list-count" class="text-muted mb-0" aria-live="polite"></p>
+          <button type="button" class="btn btn-secondary" id="more-btn" hidden>Load more</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p class="text-muted mb-0">Kerala Blood Donation Community - administration</p>
+    </div>
+  </footer>
+</body>
+</html>
