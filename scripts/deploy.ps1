@@ -389,7 +389,7 @@ if ($selected -contains "frontend") {
     if (-not (Test-Path (Join-Path $distDir "index.html"))) { Stop-Deploy "dist/$Env/index.html not found after the build." }
     Invoke-Native "Upload plan (dry run)" { aws s3 sync "$distDir" "s3://$bucket/" --delete --region $Region --dryrun }
     Confirm-Step "Upload these changes to s3://$bucket/ (files not in dist/$Env are deleted from the bucket)?"
-    Invoke-Native "Upload" { aws s3 sync "$distDir" "s3://$bucket/" --delete --region $Region --only-show-errors }
+    Invoke-Native "Upload" { aws s3 sync "$distDir" "s3://$bucket/" --delete --region $Region --only-show-errors --cache-control "no-cache" }
     $invId = Get-AwsText @("cloudfront", "create-invalidation", "--distribution-id", $distId, "--paths", "/*", "--query", "Invalidation.Id", "--output", "text")
     Write-Note "Invalidation $invId started; waiting for it to finish..."
     Invoke-Native "Wait for invalidation" { aws cloudfront wait invalidation-completed --distribution-id $distId --id $invId --region $Region }

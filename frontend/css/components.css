@@ -19,10 +19,38 @@
   text-align: center;
   text-decoration: none;
   border: 2px solid var(--color-primary);
-  border-radius: var(--radius);
-  background: var(--color-primary);
+  border-radius: 14px;
+  background: linear-gradient(180deg, #b8171f 0%, var(--color-primary) 100%);
   color: #ffffff;
+  box-shadow: 0 4px 12px rgba(163, 18, 26, 0.28);
   cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.btn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+/* Glossy top highlight and soft waves along the bottom of every button. */
+.btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,.04) 46%, rgba(255,255,255,0) 50%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 60' preserveAspectRatio='none'%3E%3Cpath d='M0 30 C40 10 80 50 120 30 C150 15 180 22 200 28 V60 H0Z' fill='%235e0a0f' fill-opacity='.28'/%3E%3Cpath d='M0 42 C50 28 90 58 140 42 C165 34 185 38 200 42 V60 H0Z' fill='%23ffffff' fill-opacity='.10'/%3E%3C/svg%3E") bottom / 100% 70% no-repeat;
+  pointer-events: none;
+}
+.btn-secondary::before,
+.btn-outline-light::before {
+  background: linear-gradient(180deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,.04) 46%, rgba(255,255,255,0) 50%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 60' preserveAspectRatio='none'%3E%3Cpath d='M0 30 C40 10 80 50 120 30 C150 15 180 22 200 28 V60 H0Z' fill='%23e0444d' fill-opacity='.12'/%3E%3Cpath d='M0 42 C50 28 90 58 140 42 C165 34 185 38 200 42 V60 H0Z' fill='%23c4161f' fill-opacity='.10'/%3E%3C/svg%3E") bottom / 100% 70% no-repeat;
+}
+.btn-link::before {
+  display: none;
+}
+.btn:active {
+  transform: translateY(1px);
+  box-shadow: 0 2px 6px rgba(163, 18, 26, 0.28);
 }
 
 .btn:hover {
@@ -31,12 +59,15 @@
 }
 
 .btn-secondary {
-  background: var(--color-bg);
+  background: var(--color-primary-tint);
+  border-color: #f3c5c8;
   color: var(--color-primary);
+  box-shadow: none;
 }
 
 .btn-secondary:hover {
-  background: var(--color-primary-tint);
+  background: #f8d7d9;
+  border-color: #eeaeb2;
   color: var(--color-primary-dark);
 }
 

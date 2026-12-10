@@ -19,7 +19,8 @@ if (session.isSignedIn()) {
     const link = ui.byId(id);
     if (!link) return;
     if (session.hasDonorProfile()) {
-      link.textContent = "Go to my dashboard";
+      const label = link.querySelector(".action-label");
+      (label || link).textContent = "Go to my dashboard";
       link.setAttribute("href", "/pages/dashboard.html");
     } else {
       // Signed in without a donor profile: go straight to the form.

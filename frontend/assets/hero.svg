@@ -1,29 +1,114 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 360" width="400" height="360" aria-hidden="true" focusable="false">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 380" width="420" height="380" aria-hidden="true" focusable="false">
   <defs>
-    <linearGradient id="drop" x1="0" y1="0" x2="0" y2="1">
+    <!-- glowing disc behind the drop -->
+    <radialGradient id="disc" cx="50%" cy="45%" r="55%">
       <stop offset="0" stop-color="#ffffff"/>
-      <stop offset="1" stop-color="#ffd9db"/>
+      <stop offset="0.65" stop-color="#ffe5e7"/>
+      <stop offset="1" stop-color="#fbcdd1"/>
+    </radialGradient>
+    <!-- glossy drop: base colour, light from top left, dark rim -->
+    <linearGradient id="dropBase" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#ec3a43"/>
+      <stop offset="0.55" stop-color="#b3141d"/>
+      <stop offset="1" stop-color="#6e0a10"/>
     </linearGradient>
-    <linearGradient id="heart" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#e2343d"/>
-      <stop offset="1" stop-color="#a3121a"/>
+    <radialGradient id="dropLight" cx="36%" cy="38%" r="55%">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.55"/>
+      <stop offset="0.45" stop-color="#ffffff" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="dropRim" cx="62%" cy="72%" r="60%">
+      <stop offset="0.6" stop-color="#4a0609" stop-opacity="0"/>
+      <stop offset="1" stop-color="#4a0609" stop-opacity="0.45"/>
+    </radialGradient>
+    <!-- skin and sleeve -->
+    <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f9d6bf"/>
+      <stop offset="0.5" stop-color="#efb592"/>
+      <stop offset="1" stop-color="#d9946d"/>
     </linearGradient>
+    <linearGradient id="thumb" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fbe0cc"/>
+      <stop offset="1" stop-color="#e6a782"/>
+    </linearGradient>
+    <linearGradient id="sleeve" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d0202a"/>
+      <stop offset="1" stop-color="#8a0e15"/>
+    </linearGradient>
+    <!-- red blood cell: dimpled disc -->
+    <radialGradient id="rbc" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#9c1018"/>
+      <stop offset="0.35" stop-color="#c41d27"/>
+      <stop offset="0.72" stop-color="#ea4851"/>
+      <stop offset="0.88" stop-color="#f26d75"/>
+      <stop offset="1" stop-color="#b8161f"/>
+    </radialGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="12" stdDeviation="10" flood-color="#8f0f16" flood-opacity="0.35"/>
+    </filter>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#8f0f16" flood-opacity="0.25"/>
+    </filter>
+    <clipPath id="round"><circle cx="210" cy="190" r="176"/></clipPath>
+    <filter id="blur"><feGaussianBlur stdDeviation="6"/></filter>
+    <g id="cell">
+      <circle r="18" fill="url(#rbc)"/>
+      <ellipse cx="-6" cy="-8" rx="7" ry="3.5" fill="#ffffff" opacity="0.35" transform="rotate(-25)"/>
+    </g>
+    <path id="spark" d="M0 -9 C1 -2 2 -1 9 0 C2 1 1 2 0 9 C-1 2 -2 1 -9 0 C-2 -1 -1 -2 0 -9 Z"/>
+    <!-- one hand, palm up, fingers towards the centre -->
+    <g id="hand">
+      <path d="M30 380 C40 330 80 298 130 288 C160 282 190 270 213 268 C224 268 226 282 215 288
+               C197 300 173 313 150 319 C119 328 104 350 100 380 Z" fill="url(#skin)" stroke="#cf8a63" stroke-width="1.5"/>
+      <g fill="none" stroke="#c27654" stroke-width="2.4" stroke-linecap="round" opacity="0.75">
+        <path d="M152 298 C172 292 192 285 211 279"/>
+        <path d="M148 308 C168 302 186 296 203 290"/>
+        <path d="M118 318 C128 312 138 309 146 308" opacity="0.6"/>
+      </g>
+      <path d="M118 298 C107 274 115 249 134 243 C147 239 153 250 149 262 C145 274 147 284 158 292 Z"
+            fill="url(#thumb)" stroke="#cf8a63" stroke-width="1.5"/>
+      <path d="M134 250 C140 249 143 254 141 259" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+      <path d="M0 380 V338 C30 322 62 318 86 326 L120 380 Z" fill="url(#sleeve)"/>
+      <path d="M80 324 C96 332 110 354 116 380" fill="none" stroke="#ffffff" stroke-width="6" opacity="0.9"/>
+    </g>
   </defs>
-  <!-- soft background rings -->
-  <circle cx="200" cy="185" r="165" fill="#ffffff" fill-opacity="0.07"/>
-  <circle cx="200" cy="185" r="125" fill="#ffffff" fill-opacity="0.08"/>
-  <!-- large drop -->
-  <path d="M200 30 C200 30 92 160 92 232 a108 108 0 0 0 216 0 C308 160 200 30 200 30 Z" fill="url(#drop)"/>
-  <!-- heart inside the drop -->
-  <path d="M200 290 L146 236 a32 32 0 0 1 54 -42 a32 32 0 0 1 54 42 Z" fill="url(#heart)"/>
-  <!-- pulse line across the heart -->
-  <polyline points="120,236 160,236 174,210 190,262 206,222 218,236 280,236"
-            fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-  <!-- small floating drops -->
-  <path d="M66 96 c0 0 -16 20 -16 31 a16 16 0 0 0 32 0 c0 -11 -16 -31 -16 -31 Z" fill="#ffffff" fill-opacity="0.55"/>
-  <path d="M338 70 c0 0 -11 14 -11 21 a11 11 0 0 0 22 0 c0 -7 -11 -21 -11 -21 Z" fill="#ffffff" fill-opacity="0.45"/>
-  <path d="M346 262 c0 0 -14 17 -14 27 a14 14 0 0 0 28 0 c0 -10 -14 -27 -14 -27 Z" fill="#ffffff" fill-opacity="0.5"/>
-  <!-- plus signs -->
-  <path d="M52 250 h18 M61 241 v18" stroke="#ffffff" stroke-opacity="0.6" stroke-width="5" stroke-linecap="round"/>
-  <path d="M300 30 h14 M307 23 v14" stroke="#ffffff" stroke-opacity="0.6" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- background disc, dotted ring and heartbeat line -->
+  <circle cx="210" cy="190" r="168" fill="url(#disc)"/>
+  <circle cx="210" cy="190" r="182" fill="none" stroke="#f3b3b8" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 12"/>
+  <path d="M38 200 H100 l10 -24 l14 48 l12 -38 l8 14 H292 l10 -24 l14 48 l12 -38 l8 14 H384"
+        fill="none" stroke="#f08f97" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/>
+
+  <!-- floating red blood cells -->
+  <use href="#cell" transform="translate(72 108)" filter="url(#soft)"/>
+  <use href="#cell" transform="translate(352 96) scale(0.8)" filter="url(#soft)"/>
+  <use href="#cell" transform="translate(372 262) rotate(30) scale(0.65 0.45)" opacity="0.85"/>
+  <use href="#cell" transform="translate(50 262) rotate(-20) scale(0.6)" opacity="0.9"/>
+  <use href="#cell" transform="translate(112 52) scale(0.45)" opacity="0.8"/>
+
+  <!-- plus signs and sparkles -->
+  <path d="M330 34 v24 M318 46 h24" stroke="#c4161f" stroke-width="6" stroke-linecap="round"/>
+  <path d="M60 176 v14 M53 183 h14" stroke="#f08f97" stroke-width="4" stroke-linecap="round"/>
+  <use href="#spark" transform="translate(262 62)" fill="#f6a3a9"/>
+  <use href="#spark" transform="translate(150 96) scale(0.6)" fill="#f6a3a9"/>
+
+  <!-- shadow on the palms, then the drop -->
+  <ellipse cx="210" cy="266" rx="62" ry="10" fill="#6e0a10" opacity="0.3" filter="url(#blur)"/>
+  <g filter="url(#shadow)">
+    <path d="M210 40 C210 40 132 128 132 180 A78 78 0 0 0 288 180 C288 128 210 40 210 40 Z" fill="url(#dropBase)"/>
+  </g>
+  <path d="M210 40 C210 40 132 128 132 180 A78 78 0 0 0 288 180 C288 128 210 40 210 40 Z" fill="url(#dropRim)"/>
+  <path d="M210 40 C210 40 132 128 132 180 A78 78 0 0 0 288 180 C288 128 210 40 210 40 Z" fill="url(#dropLight)"/>
+  <path d="M166 172 C164 144 178 116 196 92" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round" opacity="0.55"/>
+  <circle cx="168" cy="194" r="5" fill="#ffffff" opacity="0.5"/>
+
+  <!-- heart -->
+  <path d="M210 224 C172 198 172 160 194 158 C203 157 210 164 210 170 C210 164 217 157 226 158 C248 160 248 198 210 224 Z"
+        fill="#ffffff" fill-opacity="0.14" stroke="#ffffff" stroke-width="7" stroke-linejoin="round"/>
+
+  <!-- hands -->
+  <g clip-path="url(#round)">
+    <use href="#hand"/>
+    <use href="#hand" transform="translate(420 0) scale(-1 1)"/>
+  </g>
 </svg>

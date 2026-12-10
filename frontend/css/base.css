@@ -21,7 +21,7 @@
   --color-primary: #a3121a;
   --color-primary-dark: #7c0d13;
   --color-primary-tint: #fbeaea;
-  --color-link: #0b4f8a;
+  --color-link: #a3121a;        /* same red as primary: 7.9:1 on white */
   --color-focus: #1a5fb4;
 
   --color-success-bg: #e7f4ea;
@@ -50,8 +50,9 @@
   --space-6: 2rem;
   --space-7: 3rem;
 
-  --radius: 6px;
-  --radius-lg: 10px;
+  --radius: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
   --shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
   --touch-target: 44px;   /* minimum, design 10.3 */
   --content-max: 72rem;

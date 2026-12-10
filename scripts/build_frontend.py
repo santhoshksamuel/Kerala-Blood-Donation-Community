@@ -23,6 +23,7 @@ Examples:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import shutil
@@ -164,7 +165,32 @@ def build_dist(target: Path) -> int:
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(src, dest)
         count += 1
+    add_version_tags(target)
     return count
+
+
+ASSET_REF_RE = re.compile(r'((?:href|src)=")(/(?:css|js)/[^"?#]+)(")')
+
+
+def add_version_tags(target: Path) -> str:
+    """Add ``?v=<hash>`` to the CSS and JS links in the copied HTML pages.
+
+    The hash comes from the content of every non-HTML file, so it changes
+    whenever a stylesheet, script or image changes. Browsers then fetch the
+    new files instead of reusing an old cached copy. The source files in
+    ``frontend/`` are not touched.
+    """
+    digest = hashlib.sha1()
+    for path in sorted(p for p in target.rglob("*") if p.is_file() and p.suffix != ".html"):
+        digest.update(path.relative_to(target).as_posix().encode("utf-8"))
+        digest.update(path.read_bytes())
+    version = digest.hexdigest()[:10]
+    for page in target.rglob("*.html"):
+        text = page.read_text(encoding="utf-8")
+        tagged = ASSET_REF_RE.sub(lambda m: f"{m.group(1)}{m.group(2)}?v={version}{m.group(3)}", text)
+        if tagged != text:
+            page.write_text(tagged, encoding="utf-8", newline="")
+    return version
 
 
 def main(argv: Optional[list] = None) -> int:

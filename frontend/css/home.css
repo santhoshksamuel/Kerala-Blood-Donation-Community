@@ -10,94 +10,196 @@
 }
 
 /* ---------- Hero ---------- */
-
+/* White, app style. On phones the two action cards come first. */
 .hero {
-  background: linear-gradient(135deg, var(--color-primary) 0%, #6d0b11 100%);
-  color: #ffffff;
-  padding: var(--space-6) 0 var(--space-7);
+  position: relative;
+  color: var(--color-text);
+  padding: var(--space-4) 0 7rem;
   overflow: hidden;
+  /* light red with soft glows */
+  background:
+    radial-gradient(circle at 90% 8%, rgba(247, 165, 172, 0.45) 0, rgba(247, 165, 172, 0) 38%),
+    radial-gradient(circle at 0% 55%, rgba(255, 210, 214, 0.7) 0, rgba(255, 210, 214, 0) 45%),
+    linear-gradient(180deg, #fff3f4 0%, #fde2e5 100%);
 }
-
+/* layered waves at the bottom, ending in white */
+.hero::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 110px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 120' preserveAspectRatio='none'%3E%3Cpath d='M0 50 C240 100 480 0 720 40 C960 80 1200 20 1440 50 V120 H0Z' fill='%23f7b9be' fill-opacity='.45'/%3E%3Cpath d='M0 70 C260 30 520 110 760 78 C1000 46 1220 96 1440 66 V120 H0Z' fill='%23fbd5d8' fill-opacity='.8'/%3E%3Cpath d='M0 92 C300 70 560 120 820 100 C1060 82 1260 108 1440 92 V120 H0Z' fill='%23ffffff'/%3E%3C/svg%3E") bottom / 100% 100% no-repeat;
+  pointer-events: none;
+}
+/* faint ring decoration top left */
+.hero::before {
+  content: "";
+  position: absolute;
+  top: -80px;
+  left: -80px;
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  border: 28px solid rgba(255, 255, 255, 0.45);
+  pointer-events: none;
+}
 .hero .container {
+  position: relative;
+  z-index: 1;
   display: grid;
   gap: var(--space-5);
   align-items: center;
 }
-
-.hero-eyebrow {
-  display: inline-block;
-  margin-bottom: var(--space-3);
-  padding: var(--space-1) var(--space-3);
-  border: 1px solid rgba(255, 255, 255, 0.7);
-  border-radius: 999px;
-  font-size: var(--text-sm);
-  font-weight: 600;
-  letter-spacing: 0.02em;
+.hero-copy {
+  display: flex;
+  flex-direction: column;
 }
-
+.hero-eyebrow {
+  align-self: flex-start;
+  margin: var(--space-5) 0 var(--space-4);
+  padding: var(--space-2) var(--space-4);
+  background: #ffffff;
+  color: var(--color-primary);
+  border-radius: 999px;
+  box-shadow: 0 4px 14px rgba(163, 18, 26, 0.12);
+  font-size: var(--text-base);
+  font-weight: 700;
+}
 .hero h1 {
-  font-size: 2.25rem;
-  line-height: 1.15;
+  font-size: 2.6rem;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
   margin-bottom: var(--space-4);
 }
-
 .hero h1 .accent {
   display: block;
-  color: #ffd9db; /* 9.9:1 on #a3121a */
+  color: var(--color-primary);
+  /* hand-drawn underline under the red line */
+  padding-bottom: 0.35em;
+  background: no-repeat left bottom / 70% 0.3em
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'%3E%3Cpath d='M2 8 Q50 1 100 6 T198 5' fill='none' stroke='%23f2b8bc' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E");
 }
-
 .hero-lead {
   font-size: var(--text-lg);
+  line-height: 1.55;
+  color: #333333;
   max-width: 34rem;
   margin-bottom: var(--space-5);
 }
-
+/* Two large action cards. */
 .hero-actions {
-  display: flex;
-  flex-wrap: wrap;
+  order: -1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: var(--space-3);
 }
-
-/* Light button for dark backgrounds. */
-.btn-light {
-  background: #ffffff;
-  border-color: #ffffff;
-  color: var(--color-primary);
+.action-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 8.5rem;
+  padding: var(--space-4);
+  border-radius: var(--radius-xl);
+  text-decoration: none;
+  font-weight: 800;
+  font-size: 1.25rem;
+  line-height: 1.15;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
 }
-
+.action-card {
+  overflow: hidden;
+  isolation: isolate;
+}
+/* Glossy highlight and layered waves inside the two big cards. */
+.action-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,.04) 46%, rgba(255,255,255,0) 50%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 60' preserveAspectRatio='none'%3E%3Cpath d='M0 30 C40 10 80 50 120 30 C150 15 180 22 200 28 V60 H0Z' fill='%235e0a0f' fill-opacity='.28'/%3E%3Cpath d='M0 42 C50 28 90 58 140 42 C165 34 185 38 200 42 V60 H0Z' fill='%23ffffff' fill-opacity='.10'/%3E%3C/svg%3E") bottom / 100% 55% no-repeat;
+  pointer-events: none;
+}
+.action-soft::before {
+  background: linear-gradient(180deg, rgba(255,255,255,.6) 0%, rgba(255,255,255,.08) 48%, rgba(255,255,255,0) 50%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 60' preserveAspectRatio='none'%3E%3Cpath d='M0 30 C40 10 80 50 120 30 C150 15 180 22 200 28 V60 H0Z' fill='%23e0444d' fill-opacity='.12'/%3E%3Cpath d='M0 42 C50 28 90 58 140 42 C165 34 185 38 200 42 V60 H0Z' fill='%23c4161f' fill-opacity='.10'/%3E%3C/svg%3E") bottom / 100% 55% no-repeat;
+}
+.action-card:active {
+  transform: scale(0.98);
+}
+.action-card svg {
+  width: 2rem;
+  height: 2rem;
+  flex: 0 0 auto;
+}
+.action-card .action-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.action-card .action-foot svg {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+.action-primary {
+  background: linear-gradient(160deg, #c4161f 0%, #8f0f16 100%);
+  color: #ffffff;
+  box-shadow: 0 10px 24px rgba(163, 18, 26, 0.35);
+}
+.action-primary:hover {
+  color: #ffffff;
+  box-shadow: 0 12px 28px rgba(163, 18, 26, 0.45);
+}
+.action-soft {
+  background: linear-gradient(160deg, #ffffff 0%, #fde3e5 100%);
+  border: 1px solid #f6c4c8;
+  color: var(--color-primary);
+  box-shadow: 0 10px 24px rgba(163, 18, 26, 0.16);
+}
+.action-soft:hover {
+  color: var(--color-primary-dark);
+  box-shadow: 0 12px 28px rgba(163, 18, 26, 0.24);
+}
+.action-card:focus-visible {
+  outline-offset: 3px;
+}
+/* Solid red button and soft pink button for the closing band. */
+.btn-light {
+  background: linear-gradient(180deg, #b8171f 0%, var(--color-primary) 100%);
+  border-color: var(--color-primary);
+  color: #ffffff;
+}
 .btn-light:hover {
-  background: #ffeaea;
-  border-color: #ffeaea;
+  background: var(--color-primary-dark);
+  border-color: var(--color-primary-dark);
+  color: #ffffff;
+}
+.btn-outline-light {
+  background: var(--color-primary-tint);
+  border-color: #f3c5c8;
+  color: var(--color-primary);
+  box-shadow: none;
+}
+.btn-outline-light:hover {
+  background: #f8d7d9;
+  border-color: #eeaeb2;
   color: var(--color-primary-dark);
 }
-
-.btn-outline-light {
-  background: transparent;
-  border-color: #ffffff;
-  color: #ffffff;
-}
-
-.btn-outline-light:hover {
-  background: rgba(255, 255, 255, 0.12);
-  border-color: #ffffff;
-  color: #ffffff;
-}
-
-.hero :focus-visible,
-.cta-band :focus-visible {
-  outline-color: #ffffff;
-}
-
 .hero-art {
   justify-self: center;
-  width: min(100%, 22rem);
+  width: min(100%, 28rem);
 }
 
 /* ---------- Fact strip ---------- */
 
 .fact-strip {
   position: relative;
-  margin-top: calc(-1 * var(--space-6));
+  z-index: 2;
+  margin-top: -3.5rem;
 }
 
 .fact-strip ul {
@@ -409,12 +511,11 @@ table.compat th[scope="row"] {
 /* ---------- Closing call to action ---------- */
 
 .cta-band {
-  background: linear-gradient(135deg, #6d0b11 0%, var(--color-primary) 100%);
-  color: #ffffff;
+  background: linear-gradient(180deg, #fff7f7 0%, #fdeaea 100%);
+  color: var(--color-text);
   padding: var(--space-7) 0;
   text-align: center;
 }
-
 .cta-band h2 {
   font-size: 1.75rem;
 }
@@ -438,7 +539,7 @@ table.compat th[scope="row"] {
 /* ---------- Banner for information pages ---------- */
 
 .page-banner {
-  background: linear-gradient(135deg, var(--color-primary) 0%, #6d0b11 100%);
+  background: linear-gradient(135deg, #c4161f 0%, var(--color-primary) 100%);
   color: #ffffff;
   padding: var(--space-6) 0;
 }
@@ -470,11 +571,18 @@ table.compat th[scope="row"] {
 
 @media (min-width: 768px) {
   .hero {
-    padding: var(--space-7) 0 calc(var(--space-7) + var(--space-5));
+    padding: var(--space-6) 0 9rem;
+  }
+  .hero::after {
+    height: 150px;
   }
 
   .hero h1 {
-    font-size: 2.75rem;
+    font-size: 3rem;
+  }
+  .hero-actions {
+    order: 0;
+    max-width: 30rem;
   }
 
   .fact-strip ul {
@@ -502,6 +610,9 @@ table.compat th[scope="row"] {
 @media (min-width: 1024px) {
   .hero .container {
     grid-template-columns: 1.2fr 1fr;
+  }
+  .action-card {
+    font-size: 1.15rem;
   }
 
   .hero h1 {
