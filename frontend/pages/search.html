@@ -80,27 +80,6 @@
               </div>
             </div>
 
-            <fieldset>
-              <legend>Search by distance</legend>
-              <div class="check">
-                <input type="checkbox" id="use_radius" name="use_radius" aria-describedby="radius-hint">
-                <label for="use_radius">Find donors within a distance of the selected town</label>
-              </div>
-              <span class="hint" id="radius-hint">Choose a district, taluk, local body and town first. Distances are approximate.</span>
-              <div id="radius-options" hidden>
-                <div class="choice-group" role="radiogroup" aria-label="Distance">
-                  <div class="check"><input type="radio" id="km-20" name="km" value="20" data-field="radius.km" checked><label for="km-20">20 km</label></div>
-                  <div class="check"><input type="radio" id="km-30" name="km" value="30"><label for="km-30">30 km</label></div>
-                  <div class="check"><input type="radio" id="km-50" name="km" value="50"><label for="km-50">50 km</label></div>
-                  <div class="check"><input type="radio" id="km-100" name="km" value="100"><label for="km-100">100 km</label></div>
-                  <div class="check"><input type="radio" id="km-custom" name="km" value="custom"><label for="km-custom">Other</label></div>
-                </div>
-                <div class="field" id="custom-km-field" hidden>
-                  <label for="custom_km">Distance in km</label>
-                  <input type="number" id="custom_km" name="custom_km" class="input-short" inputmode="numeric" min="1" step="1">
-                </div>
-              </div>
-            </fieldset>
 
             <div class="form-actions">
               <button type="submit" class="btn btn-large" id="search-btn">Search donors</button>
@@ -119,7 +98,6 @@
                     <th scope="col">Name</th>
                     <th scope="col">Phone</th>
                     <th scope="col">Area</th>
-                    <th scope="col">Approx. distance</th>
                   </tr>
                 </thead>
                 <tbody id="results-body"></tbody>

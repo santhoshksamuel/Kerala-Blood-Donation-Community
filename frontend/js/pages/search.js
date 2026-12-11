@@ -5,7 +5,7 @@
  * - No verification: POST /donors/search with the criteria, no token.
  * - "Show more" repeats the same criteria with the server's signed page_token
  *   (valid for one hour).
- * - Distances come from the server as approximate bands and are labelled so.
+ * - Distance (km) search was removed from this page; donors are matched by area.
  */
 
 import { api, ApiError } from "../api.js";
@@ -21,8 +21,6 @@ const searchForm = $("search-form");
 const searchBtn = $("search-btn");
 
 const NOTICES = {
-  RADIUS_FALLBACK_AREA: "Distance search is not available for this town yet, so donors are shown by area instead.",
-  RADIUS_DISABLED: "Distance search is switched off at the moment, so donors are shown by area instead.",
   RESULTS_TRUNCATED: "Many donors match. Narrow your search (taluk, local body or town) to see the closest matches."
 };
 
@@ -45,19 +43,6 @@ function readCriteria() {
   if (!body.blood_group) errors.blood_group = "Choose a blood group.";
   if (!body.district_id) errors.district_id = "Choose a district.";
 
-  if ($("use_radius").checked) {
-    if (!body.town_id || !body.local_body_id) {
-      errors.town_id = "Choose the taluk, local body and town to search around.";
-    }
-    const picked = searchForm.querySelector('input[name="km"]:checked');
-    let km = picked ? picked.value : "20";
-    if (km === "custom") {
-      km = $("custom_km").value.trim();
-      const message = v.radiusKm(km);
-      if (message) errors.custom_km = message;
-    }
-    body.radius = { km: Number(km), origin_town_id: body.town_id };
-  }
   return { errors, body };
 }
 
@@ -79,8 +64,7 @@ function appendResults(results) {
     body.appendChild(ui.el("tr", {},
       ui.el("td", {}, r.name || ""),
       ui.el("td", {}, ui.phoneLink(r.phone)),
-      ui.el("td", {}, r.area || ""),
-      ui.el("td", {}, r.match === "radius" && r.distance ? String(r.distance) : "Area match")));
+      ui.el("td", {}, r.area || "")));
   });
   shownCount += results.length;
 }
@@ -96,7 +80,7 @@ function renderPage(data, { append }) {
 
   const empty = shownCount === 0;
   ui.show("results-empty", empty);
-  if (empty) ui.setText("results-empty", data.message || "No matching donors were found. Try a wider area or another distance.");
+  if (empty) ui.setText("results-empty", data.message || "No matching donors were found. Try a wider area.");
   ui.show("results-wrap", !empty);
   ui.setText("results-count", empty ? "" : `Showing ${shownCount} donor${shownCount === 1 ? "" : "s"}.`);
   $("more-btn").hidden = !nextPageToken;
@@ -142,16 +126,6 @@ searchForm.addEventListener("submit", (evt) => {
 
 $("more-btn").addEventListener("click", () => {
   if (lastCriteria && nextPageToken) runSearch({ append: true });
-});
-
-// Radius controls
-$("use_radius").addEventListener("change", () => {
-  $("radius-options").hidden = !$("use_radius").checked;
-});
-searchForm.querySelectorAll('input[name="km"]').forEach((radio) => {
-  radio.addEventListener("change", () => {
-    $("custom-km-field").hidden = !$("km-custom").checked;
-  });
 });
 
 // ---------- Init ----------

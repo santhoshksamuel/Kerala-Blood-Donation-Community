@@ -1,7 +1,8 @@
 /*
  * Public blood centre directory (task 14.9; Req 14, 20.2; BRD wireframe 10.5).
  *
- * GET /centres?district_id=&taluk_id=&local_body_id=&radius_km=&origin_town_id=
+ * GET /centres?district_id=&taluk_id=&local_body_id=
+ * Distance (km) search was removed from this page; centres are matched by area.
  * Only verified centres are returned by the API. Each card has a Call link
  * (tel:) and, when configured, a Directions link opened safely in a new tab.
  *
@@ -19,11 +20,6 @@ ui.initPage();
 const $ = ui.byId;
 const form = $("filter-form");
 const pageAlert = $("page-alert");
-
-const NOTICES = {
-  RADIUS_FALLBACK_AREA: "Distance search is not available for this town yet, so centres are shown by area instead.",
-  RADIUS_DISABLED: "Distance search is switched off at the moment, so centres are shown by area instead."
-};
 
 // Labels for the Change 002 centre fields.
 const OWNERSHIP = { government: "Government", private: "Private", co_operative: "Co-operative", defence: "Defence" };
@@ -59,7 +55,6 @@ function card(c) {
   return ui.el("li", { class: "card" },
     ui.el("h3", { class: "card-title" }, c.name || "Blood centre"),
     ui.el("p", { class: "card-meta" }, c.address || ""),
-    c.distance ? ui.el("p", { class: "text-small mb-0" }, ui.el("span", { class: "badge badge-info" }, String(c.distance))) : null,
     labels(c),
     c.category_note ? ui.el("p", { class: "text-small mt-4 mb-0" }, String(c.category_note)) : null,
     c.source_note ? ui.el("p", { class: "text-small text-muted mt-4 mb-0" }, String(c.source_note)) : null,
@@ -70,9 +65,9 @@ function render(data) {
   const list = $("results");
   ui.clear(list);
   ui.clear($("notices"));
-  // Radius notices arrive as codes; widening notices (Change 002) as finished sentences.
+  // Widening notices (Change 002) arrive as finished sentences; codes are ignored.
   (data.notices || []).forEach((notice) => {
-    const text = NOTICES[notice] || (/\s/.test(String(notice)) ? String(notice) : null);
+    const text = /\s/.test(String(notice)) ? String(notice) : null;
     if (text) $("notices").appendChild(ui.el("div", { class: "alert alert-info", role: "status" }, ui.el("p", {}, text)));
   });
   const results = Array.isArray(data.results) ? data.results : [];
@@ -89,14 +84,6 @@ function readQuery() {
     taluk_id: $("taluk_id").value || null,
     local_body_id: $("local_body_id").value || null
   };
-  const picked = form.querySelector('input[name="km"]:checked');
-  const km = picked ? picked.value : "";
-  if (km) {
-    const town = $("town_id").value;
-    if (!town || !query.local_body_id) errors.town_id = "Choose the taluk, local body and town to search around.";
-    query.radius_km = km;
-    query.origin_town_id = town || null;
-  }
   return { errors, query };
 }
 
@@ -131,14 +118,13 @@ form.addEventListener("submit", (evt) => {
 let cascade = null;
 $("reset-btn").addEventListener("click", async () => {
   ui.clearErrors(form);
-  $("km-any").checked = true;
   if (cascade) await cascade.setValues({});
   load();
 });
 
 cascade = geo.bindCascade({
-  district: $("district_id"), taluk: $("taluk_id"), localBody: $("local_body_id"), town: $("town_id"),
+  district: $("district_id"), taluk: $("taluk_id"), localBody: $("local_body_id"),
   onError: (err) => ui.handleError(err, { alertTarget: pageAlert }),
-  placeholders: { district: "All districts", taluk: "Any taluk", localBody: "Any local body", town: "Choose a town" }
+  placeholders: { district: "All districts", taluk: "Any taluk", localBody: "Any local body" }
 });
 load();
